@@ -62,3 +62,10 @@ Data comes from historical Pangya Wiki course pages, not Pangya XLab's runtime. 
 
 ## V5.3.3: power-shot diagnostic
 If the selected configuration produces no valid shot because the model requires over 100% power, the page now reports the estimated required power and checks other PS options (1PS +10y, item +15y, 2PS +20y). An explicit button switches to the first feasible alternative; selection never silently changes. Verified with input 1W normal 280y, DUNK, 259y distance, elevation −19.48m, 6m wind at 257°, ground 100%, spin 7, curve 0: model normal power 100.49%, 1PS power 98.01%. These values are *model outputs* and not XLab field-tested.
+
+
+## V5.3.4: conservative power limit logic
+- The prior V5.3.3 logic incorrectly hid any required power >100% then urged Power Shot. This recommendation was not grounded in XLab field calibration.
+- V5.3.4 preserves model estimates between 100% and the source simulator's 130% diagnostic cap, marking them **NOT playable at that required percentage**. The code does not automatically recommend or switch to Power Shot. A nominal club rating such as 280y is a simulator parameter, not the guaranteed airborne carry to a 259y pin in all wind/height/spin conditions.
+- Verified original Acrisio solver for 1W 280y, DUNK, pin 259y, elevation -19.48m, wind 6m at 257° and spin 7: normal PS requires approximately **100.49%**, while zero wind gives ~99.81% with the same elevation and spin. This indicates a boundary case and potential model-vs-game mismatch, not proof that a Power Shot is needed.
+- Only live-game calibration can establish if the actual shot reaches at 100%. No accurate answer can be inferred from nominal club range alone.

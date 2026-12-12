@@ -77,3 +77,10 @@ If the selected configuration produces no valid shot because the model requires 
 - TOMAHAWK, SPIKE and COBRA require an activated Power Shot in Pangya XLab (https://pangyaxlab.com/guide/); no-PS inputs are flagged rather than producing an unusable result. The chosen PS is never silently changed.
 - The hidden solver supports diagnostics beyond 100%, but no >100% number is shown as playable.
 - No claim has been made that the displayed power is calibrated to live Pangya XLab.
+
+
+## V5.3.6 — Dunk precision guard
+- The earlier UI auto-loaded a historical rounded pin distance as if exact. Example Blue Lagoon hole 2 preset is **224y**, while the user supplied a current XLab screenshot displaying **224.42y**, −3.41m. With 1W 280y, 5m wind at 162°, spin 7, source Acrisio solver estimated about **93.20%** at 224y vs **93.34%** at 224.42y. This is not a verified in-game prediction.
+- Selecting a historical preset now marks distance as *unconfirmed*. For DUNK, the user must enter/confirm the exact displayed in-game distance by editing the distance field before calculation. Par 4/5 and unverified courses continue to use manual distance.
+- DUNK results explicitly explain that matching vertical ball flight alone does not compensate side wind, cup collision, shot accuracy or PANGYA impact. The interface shows the model's lateral drift in **yards** only as an uncalibrated diagnostic, not PB or usable on-screen aiming.
+- No power estimate is silently changed to match a reported water shot; real XLab shot calibration is still required.

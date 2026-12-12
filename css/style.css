@@ -272,3 +272,14 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .backspinOffer strong{display:block;font-size:.85rem}.backspinOffer p{font-size:.77rem;margin:6px 0 9px;color:#c6e4df}
 #useBackspin{background:#0e7771;color:#f4fffc;border:1px solid #6fdcc4;font-weight:800}
 @media(max-width:540px){.shotButtons{gap:3px}.shotButtons button{font-size:.61rem;padding:10px 0}}
+
+/* V5.6.1: downstream green contours are distinct from ball lie slope */
+.greenPanel{margin-top:14px;padding:13px;border:1px solid #38636d;border-radius:10px;background:#102c37}
+.greenPanelHead{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.greenPanelHead strong{font-size:.87rem;color:#c6fff0}
+.greenPanelHead small{font-size:.72rem;color:#99b7c5;line-height:1.45}
+.greenFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.greenFields label{display:flex;flex-direction:column;gap:6px;font-size:.76rem;font-weight:700;color:#c3d7e0;min-width:0}
+.greenFields select{width:100%;min-width:0}
+.greenPanelNote{margin:12px 0 0;color:#a7c4cc;font-size:.72rem;line-height:1.6}
+@media(max-width:760px){.greenFields{grid-template-columns:1fr}}

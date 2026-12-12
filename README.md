@@ -103,3 +103,13 @@ If the selected configuration produces no valid shot because the model requires 
 - Players who actually use 2 PS (+20 yd) or Item +15 can still select that mode explicitly; these are alternative power-gauge levels, not extra power added on top of a baseline 1PS.
 - Choosing DUNK returns to 0PS by default. Restored preferences are normalized when a special shot has a 0PS value. The model's calculated results still require XLab calibration.
 - Official guide: https://pangyaxlab.com/guide/; classic historical +10/+20 rule: https://www.online-station.net/pc-console-game/89861/.
+
+## V5.4.0 — weather, lie surface, ball slope
+
+This version adds weather (clear/rain/snow), lie-ground presets (fairway/tee, light rough, deep rough, bunker, manual), signed ball slope and quick slope adjustment. The Ground % and Slope are **passed directly** into original Acrisio `find_power` where they affect output. The preexisting ground/slope fields are retained and synchronized.
+
+- **Ground %** example presets: Fairway 100%, light Rough 95%, deep Rough 90%, Bunker 80%; **these are illustrative and NOT certified fixed XLab lie percentages**. If the game HUD displays another Ground %, enter it manually; selection changes to 'custom'. The actual ground value is what the engine receives.
+- **Rain/snow**: historic Pangya guide suggests about **+2 yards** of estimated distance in rain/snow. Selecting rain/snow sets an editable `weatherAdjust=2` by default, selecting clear sets 0. The solver uses `distance + weatherAdjust`; this is a *documented user-adjustable empirical rule*, not an inferred XLab weather physics multiplier, and not an alteration of the original physics engine. Inaccuracies possible; changing weather should not silently change Ground %. Other weather impacts on impact accuracy/roll are unmodeled.
+- **Ball slope**: signed scalar from the screenshot's ball-slope line, sent to Acrisio as `slope`. The unit is the *source engine's scalar* rather than physical angle or screen grid squares. Left/right sign is **not confirmed** for XLab; verify direction by test hits.
+- **No simulation for rolling/bounce friction, rain accuracy degradation, or automated rough/bunker outcome**. Conditions describe the **surface where the ball currently lies**, not the destination surface after landing.
+- Pangya source comparison: https://pangyaotaku.blogspot.com/2008/09/tomahawk-guide-and-notes.html (rain/snow extra distance); https://pangyaxo.blogspot.com/2014/06/ (rough and lie); https://pangyaxlab.com/guide/en/ (lie, power shots); https://pangya-cc.github.io/ (calculator ground, ball slope). These community sources are historical and are not official XLab numerical equivalences.

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya SmartCalc V5.4.13</title><link rel="stylesheet" href="./css/style.css?v=5.4.13">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.4.13"></script>
-<script defer src="./js/hole-data.js?v=5.4.13"></script>
-<script defer src="./js/app.js?v=5.4.13"></script>
+<title>Pangya SmartCalc V5.5.0</title><link rel="stylesheet" href="./css/style.css?v=5.5.0">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.5.0"></script>
+<script defer src="./js/hole-data.js?v=5.5.0"></script>
+<script defer src="./js/app.js?v=5.5.0"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA • WEB CALCULATOR</div><h1><span class="mark">✦</span> <span class="mint">PANGYA SMARTCALC</span></h1><p>V5.4.13 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA • WEB CALCULATOR</div><h1><span class="mark">✦</span> <span class="mint">PANGYA SMARTCALC</span></h1><p>V5.5.0 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par อ้างอิง Pangya Wiki รุ่นเดิม ตรวจระยะธงทศนิยมและความสูงจากเกมทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง</div>
 <div class="layout">
 <main>
@@ -107,7 +107,7 @@
 </form>
 </section></main>
 <aside class="results" id="resultsSection">
-<section class="panel resultPanel"><span class="eyebrow">02 / PHYSICS RESULT</span><h2>ผลแรงตี</h2><p id="status" class="status" role="status" aria-live="polite">กรอกข้อมูลแล้วระบบจะคำนวณให้อัตโนมัติ</p><div id="powerHelp" class="powerHelp" hidden role="status"><strong id="powerHelpTitle"></strong><p id="powerHelpText"></p><button type="button" id="useGame280" class="powerHelpButton" hidden>ใช้ระยะ 1W 280y ตามภาพเกมที่ส่งมา</button></div>
+<section class="panel resultPanel"><span class="eyebrow">02 / PHYSICS RESULT</span><h2>ผลแรงตี</h2><p id="status" class="status" role="status" aria-live="polite">กรอกข้อมูลแล้วระบบจะคำนวณให้อัตโนมัติ</p><div id="powerHelp" class="powerHelp" hidden role="status"><strong id="powerHelpTitle"></strong><p id="powerHelpText"></p><button type="button" id="useGame280" class="powerHelpButton" hidden>ใช้ระยะ 1W 280y ตามภาพเกมที่ส่งมา</button><div id="dunkRangeHint" class="dunkRangeHint" hidden></div><button type="button" id="tryOnePS" class="powerHelpButton" hidden>ลอง Dunk 1 Power Shot (+10y)</button></div>
 <div class="metricGrid"><div class="metric"><span>POWER (โมเดล)</span><strong id="powerResult">—</strong><small>เปอร์เซ็นต์แรงตี</small><div class="powerYardRow"><span>ตำแหน่งเกจแรงตีโดยประมาณ</span><strong id="powerYardResult">—</strong><small id="powerYardBasis">เทียบกับระยะไม้ที่เลือก</small></div></div><div class="metric"><span>AIM · เล็งชดเชย</span><strong id="aimResult">—</strong><small id="aimDirection">ยังไม่มีผลการเล็ง</small></div></div><div id="aimDetail" class="aimDetail" hidden><div class="aimColumns"><div><span>ลาย PB จาก Acrisio</span><strong id="pbResult">—</strong></div><div><span>ประมาณจำนวนช่อง *</span><strong id="squareResult">—</strong></div></div><p id="aimCaution">* สูตรอ้างอิง Pangya แบบเก่า: 1 PB ≈ 0.22 ช่อง (ขึ้นกับการตั้งค่าหน้าจอและระดับซูม)</p></div>
 <div class="best"><span class="eyebrow">ผลการตีที่เลือก</span><strong id="bestShot">—</strong><span id="shotDetail">เลือกไม้และท่าตีที่ต้องการก่อนกดคำนวณ</span></div>
 <div id="conditionResult" class="conditionResult" hidden></div><div class="note">คืนการแสดง PB และจำนวนช่องให้แล้วเพื่อใช้ประเมินไลน์ แต่ค่าเหล่านี้เป็นผลจำลองจาก Acrisio + สูตรนับช่อง Pangya แบบเก่า เป็นเพียงค่าประมาณ; ความละเอียดจอและการซูมอาจทำให้จำนวนช่องต่างกัน</div>

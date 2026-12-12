@@ -22,7 +22,8 @@ function readNumber(raw,key,min,max) {
 }
 function input(){
  const raw=Object.fromEntries(new FormData(form));
- const i={club:raw.club,mode:raw.mode,course:raw.course};
+ const i={club:raw.club,mode:raw.mode,course:raw.course,shot:raw.shot};
+ if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60]])i[name]=readNumber(raw,name,min,max);
  i.powershot=raw.powershot==='auto'?'auto':Number(raw.powershot);
  if(i.powershot!=='auto'&&![0,1,2,3].includes(i.powershot))throw Error('Power Shot ไม่ถูกต้อง');
@@ -73,20 +74,23 @@ function rank(results,i){
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
 const fmt=(v,n=2)=>v.toFixed(n);
 function display(rows,attempted,i){
- const tbody=$('#shotTable');tbody.replaceChildren();
- if(!rows.length){$('#powerResult').textContent='—';$('#aimResult').textContent='—';$('#bestShot').textContent='—';$('#shotDetail').textContent='ไม่พบคำตอบในช่วงแรงตีที่รองรับ';const tr=tbody.insertRow(),td=tr.insertCell();td.colSpan=6;td.className='empty';td.textContent='ไม่พบช็อตที่คำนวณสำเร็จ';return;}
- const r=rows[0];$('#powerResult').textContent=fmt(r.power)+'%';$('#aimResult').textContent=(r.pb>=0?'+':'')+fmt(r.pb);$('#bestShot').textContent=label(r.club)+' · '+r.shot;$('#shotDetail').textContent='Power Shot '+['ปกติ','1PS','2PS','Item+15'][r.ps]+' · Offset '+fmt(r.aim)+' yd · ระยะโมเดล '+fmt(r.nominal)+' yd';
- for(const x of rows.slice(0,30)){
-  const tr=tbody.insertRow();
-  [label(x.club),x.shot,['ปกติ','1PS','2PS','Item'][x.ps],fmt(x.power)+'%',fmt(x.aim),(x.pb>=0?'+':'')+fmt(x.pb)].forEach(v=>{const td=tr.insertCell();td.textContent=v;});
+ if(!rows.length){
+  $('#powerResult').textContent='—';
+  $('#aimResult').textContent='—';
+  $('#bestShot').textContent='—';
+  $('#shotDetail').textContent='ไม่พบคำตอบที่ผ่านเงื่อนไข สำหรับท่าตีที่เลือก';
+  return;
  }
+ const r=rows[0];
+ $('#powerResult').textContent=fmt(r.power)+'%';
+ $('#aimResult').textContent=(r.pb>=0?'+':'')+fmt(r.pb);
+ $('#bestShot').textContent=label(r.club)+' · '+r.shot;
+ $('#shotDetail').textContent='Power Shot '+['ปกติ','1PS','2PS','Item+15'][r.ps]+' · เบี่ยง '+fmt(r.aim)+' yd · ระยะจำลอง '+fmt(r.nominal)+' yd';
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
 function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+(a-90)+'deg)';$('#angleSlider').value=Math.round(a);const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
-renderHole({keepInputs:true});
-
 function initHoleList(){
  holeSelect.replaceChildren();
  holeSelect.add(new Option('เลือกหลุม',''));
@@ -131,7 +135,10 @@ function changedHole(){
  form.elements.namedItem('height').value='';
  renderHole();remember();
 }
+const restoredHole=holeSelect.value;
 initHoleList();
+if(restoredHole)holeSelect.value=restoredHole;
+renderHole({keepInputs:true});
 $('#course').addEventListener('change',changedHole);
 holeSelect.addEventListener('change',changedHole);
 parSelect.addEventListener('change',()=>{renderHole({keepInputs:true});remember();});
@@ -172,13 +179,13 @@ $('#reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defa
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{
-  status('กำลังคำนวณหลายไม้และหลายท่า…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
+  status('กำลังคำนวณท่าตีที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
   for(const club of clubs){
    const type=CLUB_INFO[club]?.type;
    // Preserve short-game solver behavior; do not fabricate unsupported putting results.
    if(type===CLUB_TYPE.PT)continue;
-   for(const shot of SHOTS){
-    // Special shots on wedges and irons are experimental based on the legacy model.
+   for(const shot of [i.shot]){
+    // Calculate only the explicitly selected shot; no comparison table.
     for(const ps of (i.powershot==='auto'?[0,1,2,3]:[i.powershot])){
       attempted++;
       try{const r=simulate(i,club,shot,ps);if(r)result.push(r);else fail++;}catch{fail++;}
@@ -186,8 +193,8 @@ form.addEventListener('submit',e=>{
    }
   }
   rank(result,i);display(result,attempted,i);
-  const more= i.mode==='all'?' · ค้นหา '+clubs.length+' ไม้ / '+attempted+' คู่':'';
-  status(result.length?'คำนวณได้ '+result.length+' คู่'+more+' · แสดงสูงสุด 30 แถว (ยังไม่สอบเทียบ)':'ไม่พบคำตอบ'+more+' · กรุณาปรับระยะหรือชนิดไม้'+(i.club.startsWith('PT')?' · พัตเตอร์ยังไม่มีโมเดลที่รองรับ':''));
+  const more=i.mode==='all'?' · ค้นหา '+clubs.length+' ไม้':'';
+  status(result.length?'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)':'ไม่พบคำตอบสำหรับ '+i.shot+more+' · ลองเปลี่ยนระยะ ไม้ หรือ Power Shot');
   remember();
  }catch(err){display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}
 });

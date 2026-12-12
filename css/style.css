@@ -189,3 +189,11 @@
 /* V5.4.5: actionable 1W range mismatch fix from user's game screenshot */
 #useGame280{display:block;margin-top:12px;background:#127a74;border-color:#54cfc1;color:#fff;font-size:.85rem;padding:11px 12px}
 #useGame280[hidden]{display:none}
+
+/* V5.4.6: visible, accessible validation at the exact incorrect field */
+.validationSummary{background:#351b21;border:1px solid #f47381;color:#ffe1e2;border-radius:10px;padding:12px 14px;line-height:1.55;font-size:.86rem;margin-bottom:12px}
+.validationSummary[hidden]{display:none}
+input.fieldInvalid,select.fieldInvalid{border:2px solid #ff5d70!important;background:#361a27!important;box-shadow:0 0 0 3px #ff4d6640!important}
+input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-shadow:0 0 0 2px #e89e3040!important}
+.inlineValidation{display:block;color:#ff8e9d;font-size:.76rem;line-height:1.5;margin-top:5px}
+.inlineValidation.isWarning{color:#ffc977}

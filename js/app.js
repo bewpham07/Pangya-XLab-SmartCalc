@@ -1,4 +1,4 @@
-/* V5.4.5: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.4.6: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -35,6 +35,55 @@ function updateMiniResults(){
 const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage'),holeSource=$('#holeSource'),pinAccuracyWarning=$('#pinAccuracyWarning');
 let approximatePinUnconfirmed=false;
 const finite=Number.isFinite;
+const LABELS={wind:'ความเร็วลม',angle:'องศาลม',distance:'ระยะหลุม',height:'ความสูง',maxrange:'ระยะ 1W',ground:'Ground %',slope:'ลูกเอียง',spin:'Spin',curve:'Curve',bonus:'โบนัสระยะอุปกรณ์',weatherAdjust:'ระยะชดเชยอากาศ',club:'ไม้ที่เลือก',shot:'ท่าตี'};
+const validationSummary=$('#validationSummary');
+function fieldOf(name){return form.elements.namedItem(name);}
+function markField(name,message,level='error'){
+ const el=fieldOf(name);
+ if(!el)return;
+ el.classList.remove('fieldInvalid','fieldWarning');
+ el.classList.add(level==='warning'?'fieldWarning':'fieldInvalid');
+ el.setAttribute('aria-invalid',level==='warning'?'false':'true');
+ let hint=el.closest('label')?.querySelector('.inlineValidation');
+ if(!hint&&el.closest('label')){
+   hint=document.createElement('span');hint.className='inlineValidation';
+   hint.setAttribute('role','status');
+   el.closest('label').append(hint);
+ }
+ if(hint){hint.textContent=message;hint.classList.toggle('isWarning',level==='warning');}
+}
+function clearValidation(name){
+ const el=fieldOf(name);if(!el)return;
+ el.classList.remove('fieldInvalid','fieldWarning');
+ el.removeAttribute('aria-invalid');
+ const hint=el.closest('label')?.querySelector('.inlineValidation');
+ if(hint)hint.remove();
+}
+function clearAllValidation(){
+ for(const name of Object.keys(LABELS))clearValidation(name);
+ validationSummary.hidden=true;validationSummary.textContent='';
+}
+function showValidation(name,message,{focus=false,level='error'}={}){
+ markField(name,message,level);
+ validationSummary.hidden=false;
+ validationSummary.textContent=(level==='warning'?'โปรดตรวจสอบ: ':'กรุณาแก้ไข: ')+(LABELS[name]||name)+' — '+message;
+ if(focus){const el=fieldOf(name);const advanced=el?.closest('#advancedDetails');if(advanced)advanced.open=true;el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus({preventScroll:true});}
+}
+function checkInputs(){
+ for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',0.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20]]){
+  const el=fieldOf(name),raw=el?.value;
+  if(raw==null||String(raw).trim()==='')return{name,message:'ต้องกรอกตัวเลข'};
+  const n=Number(raw);
+  if(!Number.isFinite(n)||n<min||n>max)return{name,message:'ต้องอยู่ระหว่าง '+min+' ถึง '+max};
+ }
+ const r=Number(fieldOf('maxrange').value),bon=Number(fieldOf('bonus').value);
+ const slot=15+(r-230-bon)/2;
+ if(slot<0||slot>100)return{name:'maxrange',message:'ค่า 1W และโบนัสอุปกรณ์ไม่สัมพันธ์กับ Power Slot (0–100)'};
+ if(Number(fieldOf('distance').value)+Number(fieldOf('weatherAdjust').value)<=0)return{name:'weatherAdjust',message:'ชดเชยระยะแล้วต้องเหลือมากกว่า 0 หลา'};
+ if(fieldOf('shot').value==='DUNK'&&approximatePinUnconfirmed)return{name:'distance',message:'ระยะธงเก่าถูกปัดเป็นจำนวนเต็ม ต้องกรอกระยะทศนิยมจากเกมจริง'};
+ return null;
+}
+
 function readNumber(raw,key,min,max) {
  if(raw[key]===''||raw[key]==null)throw Error('กรุณาระบุ '+key);
  const n=Number(raw[key]);
@@ -321,13 +370,23 @@ compass();
 $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').value=e.target.value;compass();remember();});
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
-form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});
+form.addEventListener('input',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});
+form.addEventListener('change',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();});
+$('#reset').addEventListener('click',()=>{clearAllValidation();approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});
 form.addEventListener('submit',e=>{
  e.preventDefault();
+ const autoDriven=!e.submitter;
  if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
  submitting=true;
  try{
+  clearAllValidation();
+  const err=checkInputs();
+  if(err){
+   display([],0,{});
+   showValidation(err.name,err.message,{focus:!autoDriven});
+   status('ข้อมูลไม่ถูกต้อง: '+(LABELS[err.name]||err.name),true);
+   return;
+  }
   clearPowerHelp();
   status('กำลังตรวจสอบช็อตที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
   for(const club of clubs){
@@ -364,6 +423,9 @@ form.addEventListener('submit',e=>{
     if(i.club==='_1W'&&i.shot==='DUNK'&&i.maxrange===230){
       powerHelpText.textContent+=' · ภาพเกมที่คุณส่งมาระบุ 1W 280y แต่เว็บยังเป็น 230y';
       useGame280.hidden=false;
+    }
+    if(i.club==='_1W' && diagnostic?.power>1 && diagnostic?.power<=1.3){
+      markField('maxrange','โมเดลต้องใช้ '+fmt(diagnostic.power*100)+'% เกิน 100% — ตรวจระยะ 1W กับเกม (อาจเป็นข้อจำกัดช็อต ไม่ใช่ข้อมูลผิดเสมอ)','warning');
     }
   }
   remember(false);

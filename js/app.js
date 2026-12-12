@@ -74,6 +74,11 @@ function display(rows,attempted,i){
  if(!rows.length){
   $('#powerResult').textContent='—';
   $('#powerResult').classList.remove('overPower');
+  $('#aimResult').textContent='—';
+  $('#aimDirection').textContent='ยังไม่มีผลการเล็ง';
+  $('#pbResult').textContent='—';
+  $('#squareResult').textContent='—';
+  $('#aimDetail').hidden=true;
   $('#bestShot').textContent='—';
   $('#shotDetail').textContent='ไม่พบแรงตีที่ใช้ได้สำหรับค่าที่เลือก';
   return;
@@ -82,10 +87,19 @@ function display(rows,attempted,i){
  $('#powerResult').textContent=fmt(r.power)+'%';
  $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
- $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ค่าแรงสำหรับทดลองเท่านั้น · ยังไม่ได้ชดเชยไลน์เล็งจริง':' · ยังไม่ได้สอบเทียบกับ XLab');
+ // Acrisio's signed lateral result is the model compensation, not a validated XLab HUD scale.
+ const pb=r.pb;
+ const squares=pb*0.22; // Sourced historic Pangya 640x480, max zoom method.
+ const direction=Math.abs(pb)<0.005?'ตรงกลาง (โมเดล)':(pb<0?'ซ้าย (ตามสัญลักษณ์โมเดล)':'ขวา (ตามสัญลักษณ์โมเดล)');
+ $('#aimResult').textContent=Math.abs(squares).toFixed(2)+' ช่อง';
+ $('#aimDirection').textContent=direction;
+ $('#pbResult').textContent=(pb>=0?'+':'')+fmt(pb)+' PB';
+ $('#squareResult').textContent=(squares>=0?'+':'')+fmt(squares)+' ช่อง';
+ $('#aimDetail').hidden=false;
+ $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ยังไม่ได้สอบเทียบกับ XLab');
  if(r.shot==='DUNK'){
-   powerHelpTitle.textContent='Dunk: แรงตีไม่ใช่สูตรลงหลุม';
-   powerHelpText.textContent='ระยะจริง '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · โมเดลคาดการเบี่ยงด้านข้างราว '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง (ไม่ใช่ค่า PB/ไลน์ที่สอบเทียบแล้ว) ต้องชดเชยลมและตีให้ติด PANGYA ก่อน ลูกอาจพลาดหลุมหรือหล่นน้ำได้';
+   powerHelpTitle.textContent='Dunk: ต้องสอบเทียบไลน์เล็ง';
+   powerHelpText.textContent='ระยะ '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · เบี่ยงในโมเดล '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง · ลาย PB และช่องเป็นค่าประมาณของระบบเก่า ต้องตรวจทิศและจำนวนช่องใน XLab ก่อน';
    powerHelp.hidden=false;
  }
 }

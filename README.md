@@ -69,3 +69,11 @@ If the selected configuration produces no valid shot because the model requires 
 - V5.3.4 preserves model estimates between 100% and the source simulator's 130% diagnostic cap, marking them **NOT playable at that required percentage**. The code does not automatically recommend or switch to Power Shot. A nominal club rating such as 280y is a simulator parameter, not the guaranteed airborne carry to a 259y pin in all wind/height/spin conditions.
 - Verified original Acrisio solver for 1W 280y, DUNK, pin 259y, elevation -19.48m, wind 6m at 257° and spin 7: normal PS requires approximately **100.49%**, while zero wind gives ~99.81% with the same elevation and spin. This indicates a boundary case and potential model-vs-game mismatch, not proof that a Power Shot is needed.
 - Only live-game calibration can establish if the actual shot reaches at 100%. No accurate answer can be inferred from nominal club range alone.
+
+
+## V5.3.5: only actionable output
+- Removed uncalibrated AIM/PB and misleading model distance from visible shot recommendation. Shows only shot/club, selected PS and power when the solver returns a converged result between >0 and <=100%.
+- DUNK is treated as the normal (non-special) ball-flight solver, **not** evidence of automatic hole entry. Independent player guides note that dunk needs a much larger effective carry adjustment and extreme accuracy; actual HIO must be field-calibrated.
+- TOMAHAWK, SPIKE and COBRA require an activated Power Shot in Pangya XLab (https://pangyaxlab.com/guide/); no-PS inputs are flagged rather than producing an unusable result. The chosen PS is never silently changed.
+- The hidden solver supports diagnostics beyond 100%, but no >100% number is shown as playable.
+- No claim has been made that the displayed power is calibrated to live Pangya XLab.

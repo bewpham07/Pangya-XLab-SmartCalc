@@ -212,3 +212,9 @@ Note: the reported backspin adjusted yard value is a power-equivalent calculatio
 - User requested simplifying the calculator. Hid the green contour/research section and disabled all Backspin offers, selection buttons and shot option. The UI again contains only Dunk, Tomahawk, Spike and Cobra.
 - Backspin/green code and historical research remain stored in source but are not exposed, and an old browser-saved BACKSPIN selection resets to DUNK on startup. Existing shot inputs, Auto CAL, ground slope, course/hole selection and original physics are unaffected.
 - Standard Dunk/Power Shot selection remains; also corrected an old condition that unexpectedly selected 1PS when switching to Dunk.
+
+
+## V5.6.4 — reset distance and club, keep previous 1W
+- Fresh-page defaults for distance, elevation and club use blank/dash placeholders, and Reset clears these fields to the same dash state.
+- The most recent valid 1W yard input is saved separately, preserved on Reset and restored on reload. All other form fields reset as before.
+- Auto CAL skips calculation when any essential hole or club input is blank and clears stale result displays. Manual submit still validates missing inputs.

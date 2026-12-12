@@ -96,3 +96,10 @@ If the selected configuration produces no valid shot because the model requires 
 ## V5.3.8 — number on the shot power bar (yard equivalent)
 - Show a **nominal power-gauge yard equivalent** alongside model percent: `gaugeYards = simulatedPowerPercent/100 × r.range`, where `r.range` is the selected club's range including the selected Power Shot, returned by the Acrisio model.
 - Example at 1W 280y, DUNK 93.34%: nominal gauge position ≈ 261.35y. This is *not actual ball travel, carry distance, or proof of landing on the green*. The engine uses nonlinear velocity and trajectory; visual in-game gauge calibration may also differ.
+
+
+## V5.3.9 — special shots auto-enable baseline Power Shot
+- XLab's Tomahawk, Spike and Cobra consume Power Shot gauge and are not a separate zero-gauge shot. Choosing any special shot now defaults to **1 PS (+10 yd)** automatically; the user does not need to manually choose a second redundant Power Shot before calculating. The same +10 is applied **once** via Acrisio's `getPowerShotFactory(1)`.
+- Players who actually use 2 PS (+20 yd) or Item +15 can still select that mode explicitly; these are alternative power-gauge levels, not extra power added on top of a baseline 1PS.
+- Choosing DUNK returns to 0PS by default. Restored preferences are normalized when a special shot has a 0PS value. The model's calculated results still require XLab calibration.
+- Official guide: https://pangyaxlab.com/guide/; classic historical +10/+20 rule: https://www.online-station.net/pc-console-game/89861/.

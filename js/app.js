@@ -1,4 +1,4 @@
-/* V5.3: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.3.4: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -33,7 +33,7 @@ function input(){
  return i;
 }
 function player(i){return {pwr:i.powerSlot, options:{auxpart:i.bonus,mascot:0,card:0,ps_auxpart:0,ps_mascot:0,ps_card:0,total(ps){return this.auxpart+this.mascot+this.card+(ps?this.ps_auxpart+this.ps_mascot+this.ps_card:0)}}};}
-function simulate(i,club,shot,ps,diagnostics=false){
+function simulate(i,club,shot,ps){
  const info=CLUB_INFO[club];
  if(!info||!Object.hasOwn(SHOT_TYPE,shot))return null;
  const p=player(i);
@@ -54,7 +54,8 @@ function simulate(i,club,shot,ps,diagnostics=false){
  const percentage=found.power*100;
  const pb=lateral/YARDS_TO_PB;
  if(![lateral,range,percentage,pb].every(finite)||percentage<=0||range<=0)return null;
- if(percentage>100 && !diagnostics)return null;
+ // The original solver allows up to 130% for diagnosis. Preserve that number;
+ // classify it as outside playable 0–100% instead of silently dropping it.
  // Safety filter: a solution with an implausibly short club range should not be recommended.
  // Conservative heuristic, NOT a validated XLab ball-flight limit.
  if(i.distance > range*(shot==='DUNK'?1.15:1.30))return null;
@@ -64,47 +65,22 @@ function candidates(i){return [i.club];}
 function rank(results,i){
  // Prefer normal-strength controllable shots (60-100%) and a smaller simulated deviation;
  // do NOT claim these scores represent an actual probability of hole-in-one.
- const score=r=>Math.abs(r.power-85)+Math.abs(r.aim)*.12+(r.shot==='DUNK'?0:2)+(r.ps?1:0);
+ const score=r=>(r.power>100?1000+(r.power-100)*100:Math.abs(r.power-85))+Math.abs(r.aim)*.12+(r.shot==='DUNK'?0:2)+(r.ps?1:0);
  return results.sort((a,b)=>score(a)-score(b)||a.power-b.power);
 }
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
 const fmt=(v,n=2)=>v.toFixed(n);
-const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText'),applyPowerHelp=$('#applyPowerHelp');
-let suggestedPowerShot=null;
-function clearPowerHelp(){suggestedPowerShot=null;powerHelp.hidden=true;applyPowerHelp.hidden=true;powerHelpText.textContent='';}
-function showPowerAdvice(i){
-  const trials=[];
-  for(const ps of [0,1,3,2]){
-    try{const r=simulate(i,i.club,i.shot,ps,true);if(r)trials.push(r);}catch{}
-  }
-  const original=trials.find(x=>x.ps===i.powershot);
-  // Keep selected power shot untouched unless the user explicitly accepts the alternative.
-  const alternative=trials.find(x=>x.ps!==i.powershot && x.power<=100);
-  if(original && original.power>100){
-    powerHelpTitle.textContent='ช็อตนี้ต้องใช้แรงมากกว่า 100%';
-    powerHelpText.textContent=i.shot+' / '+label(i.club)+' / '+['ปกติ','1PS','2PS','Item +15'][i.powershot]+' ต้องใช้ประมาณ '+fmt(original.power)+'% (เกิน 100%)'+(alternative?' · ลอง '+['ปกติ','1PS','2PS','Item +15'][alternative.ps]+' ≈ '+fmt(alternative.power)+'%':'');
-  }else{
-    powerHelpTitle.textContent='ไม่พบช็อตที่ใช้ค่าปัจจุบันได้';
-    powerHelpText.textContent=alternative?'พบตัวเลือกอื่นที่คำนวณได้: '+['ปกติ','1PS','2PS','Item +15'][alternative.ps]+' ≈ '+fmt(alternative.power)+'%':'โมเดลไม่พบคำตอบที่รองรับ โปรดตรวจระยะ ความสูง และค่าไม้';
-  }
+const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
+function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';}
+function warnPower(r,i){
   powerHelp.hidden=false;
-  if(alternative){suggestedPowerShot=alternative.ps;applyPowerHelp.hidden=false;applyPowerHelp.textContent='เปลี่ยนเป็น '+['ปกติ','1 Power Shot','2 Power Shot','Item +15'][alternative.ps]+' แล้วคำนวณ';}
-  else{applyPowerHelp.hidden=true;}
-}
-applyPowerHelp.addEventListener('click',()=>{if(suggestedPowerShot===null)return;form.elements.namedItem('powershot').value=String(suggestedPowerShot);remember();form.requestSubmit();});
-function display(rows,attempted,i){
- if(!rows.length){
-  $('#powerResult').textContent='—';
-  $('#aimResult').textContent='—';
-  $('#bestShot').textContent='—';
-  $('#shotDetail').textContent='ไม่พบคำตอบที่ผ่านเงื่อนไข สำหรับท่าตีที่เลือก';
-  return;
- }
- const r=rows[0];
- $('#powerResult').textContent=fmt(r.power)+'%';
- $('#aimResult').textContent=(r.pb>=0?'+':'')+fmt(r.pb);
- $('#bestShot').textContent=label(r.club)+' · '+r.shot;
- $('#shotDetail').textContent='Power Shot '+['ปกติ','1PS','2PS','Item+15'][r.ps]+' · เบี่ยง '+fmt(r.aim)+' yd · ระยะจำลอง '+fmt(r.nominal)+' yd';
+  if(r.power>100){
+    powerHelpTitle.textContent='ค่าที่โมเดลต้องการเกิน 100% เล็กน้อย — ไม่บังคับ Power Shot';
+    powerHelpText.textContent='ไม้ '+label(r.club)+' ระยะอ้างอิง '+fmt(i.maxrange)+' yd / หลุม '+fmt(i.distance)+' yd · โมเดลประเมิน '+fmt(r.power)+'% (เกิน '+fmt(r.power-100)+' จุดเปอร์เซ็นต์) จากลม/ความสูง/สปินที่กรอก · ระยะหน้าไม้ไม่ใช่ระยะ Carry ที่รับประกัน ช็อตนี้ยังไม่ผ่านการสอบเทียบกับ XLab จริง ทดลองที่ 100% ในเกมได้ แต่ยังไม่ยืนยันว่าจะลงหลุมหรือถึงธง';
+  }else{
+    powerHelpTitle.textContent='ผลจากฟิสิกส์จำลอง ยังไม่ได้สอบเทียบ XLab';
+    powerHelpText.textContent='ผลคำนวณสำหรับ '+i.shot+' แสดงค่าตามโมเดล Acrisio เท่านั้น';
+  }
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
@@ -215,9 +191,9 @@ form.addEventListener('submit',e=>{
    }
   }
   rank(result,i);display(result,attempted,i);
-  if(!result.length && i.powershot!=='auto' && CLUB_INFO[i.club]?.type!==CLUB_TYPE.PT)showPowerAdvice(i);
+
   const more=' · ไม้ '+label(i.club);
-  status(result.length?'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)':'ช็อตที่เลือกยังคำนวณไม่ได้'+more+' · ดูคำแนะนำ Power Shot ด้านล่าง');
+  status(result.length?(result[0].power>100?'โมเดลประเมิน '+fmt(result[0].power)+'% (เกิน 100%): ไม่บังคับ Power Shot · อ่านคำอธิบายด้านล่าง':'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)'):'โมเดลหาคำตอบไม่ได้สำหรับ '+i.shot+more+' · ตรวจระยะ ความสูง และค่าพลัง');
   remember();
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}
 });

@@ -23,18 +23,18 @@ function input(){
  const raw=Object.fromEntries(new FormData(form));
  const i={club:raw.club,mode:raw.mode,course:raw.course};
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60]])i[name]=readNumber(raw,name,min,max);
- i.powershot=Number(raw.powershot);
- if(![0,1,2,3].includes(i.powershot))throw Error('Power Shot ไม่ถูกต้อง');
+ i.powershot=raw.powershot==='auto'?'auto':Number(raw.powershot);
+ if(i.powershot!=='auto'&&![0,1,2,3].includes(i.powershot))throw Error('Power Shot ไม่ถูกต้อง');
  if(!CLUBS.some(x=>x[0]===i.club))throw Error('ไม้ที่เลือกไม่ถูกต้อง');
  i.powerSlot=15+(i.maxrange-230-i.bonus)/2;
  if(i.powerSlot<0||i.powerSlot>100)throw Error('ระยะ 1W และโบนัสไม่สัมพันธ์กับ Power Slot ของ Acrisio');
  return i;
 }
 function player(i){return {pwr:i.powerSlot, options:{auxpart:i.bonus,mascot:0,card:0,ps_auxpart:0,ps_mascot:0,ps_card:0,total(ps){return this.auxpart+this.mascot+this.card+(ps?this.ps_auxpart+this.ps_mascot+this.ps_card:0)}}};}
-function simulate(i,club,shot){
+function simulate(i,club,shot,ps){
  const info=CLUB_INFO[club];
  if(!info||!Object.hasOwn(SHOT_TYPE,shot))return null;
- const ps=i.powershot, p=player(i);
+ const p=player(i);
  const args=[p,info,SHOT_TYPE[shot],ps,i.distance,i.height,i.wind,(360-i.angle)%360,i.ground,i.spin,i.curve,i.slope];
  let found=find_power(...args);
  if(!found||found.power===-1)return null;
@@ -52,6 +52,9 @@ function simulate(i,club,shot){
  const percentage=found.power*100;
  const pb=lateral/YARDS_TO_PB;
  if(![lateral,range,percentage,pb].every(finite)||percentage<=0||percentage>100||range<=0)return null;
+ // Safety filter: a solution with an implausibly short club range should not be recommended.
+ // Conservative heuristic, NOT a validated XLab ball-flight limit.
+ if(i.distance > range*(shot==='DUNK'?1.15:1.30))return null;
  return {club,shot,ps,power:percentage,aim:lateral,pb,range,nominal:range*found.power};
 }
 function candidates(i){
@@ -63,7 +66,7 @@ function candidates(i){
 function rank(results,i){
  // Prefer normal-strength controllable shots (60-100%) and a smaller simulated deviation;
  // do NOT claim these scores represent an actual probability of hole-in-one.
- const score=r=>Math.abs(r.power-85)+Math.abs(r.aim)*.12+(r.shot==='DUNK'?0:2);
+ const score=r=>Math.abs(r.power-85)+Math.abs(r.aim)*.12+(r.shot==='DUNK'?0:2)+(r.ps?1:0);
  return results.sort((a,b)=>score(a)-score(b)||a.power-b.power);
 }
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
@@ -97,8 +100,10 @@ form.addEventListener('submit',e=>{
    if(type===CLUB_TYPE.PT)continue;
    for(const shot of SHOTS){
     // Special shots on wedges and irons are experimental based on the legacy model.
-    attempted++;
-    try{const r=simulate(i,club,shot);if(r)result.push(r);else fail++;}catch{fail++;}
+    for(const ps of (i.powershot==='auto'?[0,1,2,3]:[i.powershot])){
+      attempted++;
+      try{const r=simulate(i,club,shot,ps);if(r)result.push(r);else fail++;}catch{fail++;}
+    }
    }
   }
   rank(result,i);display(result,attempted,i);

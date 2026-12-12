@@ -25,8 +25,7 @@ function input(){
  const i={club:raw.club,course:raw.course,shot:raw.shot};
  if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60]])i[name]=readNumber(raw,name,min,max);
- i.powershot=raw.powershot==='auto'?'auto':Number(raw.powershot);
- if(i.powershot!=='auto'&&![0,1,2,3].includes(i.powershot))throw Error('Power Shot ไม่ถูกต้อง');
+ i.powershot=[0,1,2,3].includes(Number(raw.powershot))?Number(raw.powershot):0;
  if(!CLUBS.some(x=>x[0]===i.club))throw Error('ไม้ที่เลือกไม่ถูกต้อง');
  i.powerSlot=15+(i.maxrange-230-i.bonus)/2;
  if(i.powerSlot<0||i.powerSlot>100)throw Error('ระยะ 1W และโบนัสไม่สัมพันธ์กับ Power Slot ของ Acrisio');
@@ -184,7 +183,7 @@ form.addEventListener('submit',e=>{
    if(type===CLUB_TYPE.PT)continue;
    for(const shot of [i.shot]){
     // Calculate only the explicitly selected shot; no comparison table.
-    for(const ps of (i.powershot==='auto'?[0,1,2,3]:[i.powershot])){
+    for(const ps of [i.powershot]){
       attempted++;
       try{const r=simulate(i,club,shot,ps);if(r)result.push(r);else fail++;}catch{fail++;}
     }

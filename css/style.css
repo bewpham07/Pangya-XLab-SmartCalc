@@ -14,3 +14,6 @@
 .pinGroup[hidden]{display:none}
 .pinGroup label{display:flex;flex-direction:column;gap:7px;font-size:.82rem;color:#b4c6d8;font-weight:650}
 .pinGroup p{font-size:.72rem;color:#e5c98b;line-height:1.6;margin:9px 0 0}
+
+/* Selected shot control */
+.shotPicker{margin:18px 0 4px;padding:15px;background:#0e2630;border:1px solid #285d5a;border-radius:12px;display:flex;flex-direction:column;gap:9px}.shotPicker label{color:#a0f0dc;font-size:.84rem;font-weight:750}.shotPicker select{border-color:#3f8176;font-weight:650}

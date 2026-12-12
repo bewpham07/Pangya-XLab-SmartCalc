@@ -143,3 +143,10 @@ Rebuilt wind dial SVG to match the user-provided reference: silver metal circula
 
 ## V5.4.5 — fix unavailable DUNK caused by mismatched 1W range
 The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -19.21m, wind 6 at 18 degrees, ground 100%, spin 7, original Acrisio computes about 106.68% at 230y (unplayable) and 89.93% at 280y (playable model output). This is an **input mismatch**, not evidence of a broken Dunk engine. For this specific 230y / DUNK failure, an optional button applies the 280y value grounded in the submitted screenshot. The calculator never changes 1W without clicking. General failures show a diagnostic over-100% estimate when available. Formula and XLab calibration remain unchanged.
+
+
+## V5.4.6 — inline validation and diagnostic warning
+- Invalid number ranges, blank/NaN values, invalid power slot, impossible weather-adjusted distance and unconfirmed rounded historical Dunk pins now produce **red highlights on the exact field**, inline Thai text and a top-of-form summary.
+- Manual CAL focuses/scrolls to the invalid field, including opening a collapsed advanced section; automatic CAL marks errors without stealing keyboard focus while the user types.
+- For a valid input set whose 1W Dunk requires more than 100% in the source model, the 1W field gets an **amber warning**, not a red invalid-input marker, because insufficient modeled power is not proof the user entered the wrong value.
+- Clearing/editing the field removes the stale hint; calculation continues to use the original Acrisio source unmodified.

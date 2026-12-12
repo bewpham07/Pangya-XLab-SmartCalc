@@ -219,7 +219,7 @@ form.addEventListener('submit',e=>{
   rank(result,i);display(result,attempted,i);
 
   const more=' · ไม้ '+label(i.club);
-  status(result.length?'คำนวณแรงตี '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบใน XLab)':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
+  status(result.length?'ผลจำลอง '+i.shot+more+' — ยังไม่ยืนยันการตีลงหลุมใน XLab':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
   if(!result.length){
     showShotLimit('โมเดลยังหาคำตอบที่ใช้ได้ในช่วงแรง 0–100% ไม่ได้ โปรดตรวจระยะหลุม ความสูง ทิศลม Spin และระยะอ้างอิงไม้ ไม่มีการบังคับใช้ Power Shot อัตโนมัติ');
   }

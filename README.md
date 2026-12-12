@@ -1,14 +1,14 @@
-# Pangya XLab SmartCalc — V5.2 Multi-Club Edition
+# Pangya XLab SmartCalc — V5.3 Multi-Club Edition
 
 Static website (HTML/CSS/JS) deployable to GitHub Pages. Original **Acrisio Smart Calculator** is preserved in `vendor/acrisio-smart-calculator.js`, under its MIT license in `LICENSE-Acrisio.txt`.
 
 Live site: https://bewpham07.github.io/Pangya-XLab-SmartCalc/
 
-## V5.2 Features
+## V5.3 Features
 
 - **15 original model club definitions:** 1W, 2W, 3W, 2I–9I, PW, SW, PT1 and PT2. Putter appears in the club selector but **putting is not supported by the flight-shot solver**; no fake putt advice is generated.
 - **Four original model shot types:** DUNK, TOMAHAWK, SPIKE, COBRA.
-- Select exactly one shot type (DUNK, TOMAHAWK, SPIKE, or COBRA) and calculate it. Optionally search across 13 flight clubs and four Power Shot settings to find a supported result. There is no shot-comparison table.
+- Select exactly one shot and one club; no 'search mode' UI. The selected Power Shot can be explicit or auto-search its four variants. There is no shot-comparison table.
 - Shot input: distance, elevation, wind, angle, ground, spin, curve, slope, player's displayed 1W normal range, and equipment yardage bonus.
 - 22 named course options plus unspecified, drawn from the [official XLab course gallery](https://pangyaxlab.com/en/). **Course selection labels the shot context only; no fabricated course, hole, or tee-specific distances or hazards are used in the physics.** The user types the actual pin distance and elevation.
 - Reject simulation output that fails to converge, returns out-of-range power, or exceeds an *unvalidated conservative* flight distance/range ratio of 1.15 (DUNK) / 1.30 (special).
@@ -16,15 +16,15 @@ Live site: https://bewpham07.github.io/Pangya-XLab-SmartCalc/
 - Display only the highest-ranked result for the selected shot; no comparison table. Other valid club/Power Shot candidates are only considered internally for selection.
 - Persist UI settings in browser Local Storage.
 
-## Course and hole selection (V5.2)
+## Course and hole selection (V5.3)
 
 - Select course and hole 1–18. The selected hole displays its **Par** where verified.
-- Verified historical **Blue Lagoon** par list and three possible pin presets for Par 3 holes 2, 6, 10 and 16 from Pangya Wiki front/back 9 pages.
+- Historical **Blue Lagoon** and **Blue Moon** Par and Par 3 pin variants (including verified elevations), plus other sourced course records.
 - Verified historical **Shining Sand** par list. Par 3 holes 2 and 6 have distance-only presets; source **does not include elevation**.
-- Other courses' holes show **Par unknown** until verified; the user can explicitly select Par 3, 4 or 5, and must supply the actual distance/elevation manually.
+- V5.3 includes 10 named courses with at least partial sourced hole data: Blue Lagoon, Blue Moon, Shining Sand, West Wiz, Ice Cannon, Pink Wind, Sepia Wind, Blue Water, Abbot Mine, Silvia Cannon. Remaining courses are selectable but explicitly marked 'รอข้อมูล'. Missing holes, pin distances and elevations are shown as unknown, never guessed. The user must supply live distance/elevation where missing.
 - **Only historical Par 3** positions offer a preset dropdown. For Par 4/5, changing the hole clears distance and elevation so the user can enter the *remaining* yardage and elevation manually.
 - Original Pangya Wiki values can differ from Pangya XLab's current map, pin positions, season or game physics; always cross-check the live distance and elevation. **Do not treat source yardages as exact live XLab values**.
-- Wind compass is draggable with mouse or touch, keyboard arrows supported; angle numeric field and step buttons remain available.
+- Dark circular wind HUD styled after the screenshot of the Windows Pangya XLab game, with a blue arrow and wind speed on the dial. It can be dragged/rotated with mouse or touch; keyboard arrows and numeric input remain available. This is an independently drawn vector approximation, not copied game artwork.
 - Hole data module `js/hole-data.js` includes per-course source URLs.
 
 References:
@@ -54,3 +54,7 @@ Engine source inspected: `CLUB_INFO` includes 15 clubs; `SHOT_TYPE` has 4 types;
 - [Pangya XLab official course gallery](https://pangyaxlab.com/en/) — named course list.
 
 This independent tool is not affiliated with the Pangya XLab operator.
+
+
+## Known data coverage (Dec 2026)
+Data comes from historical Pangya Wiki course pages, not Pangya XLab's runtime. Only 10 of the 22+ named courses have any entered hole-level data and some have partial coverage; it would be misleading to claim complete all-course/all-pin data. Unknown elevation is `null` (never assumed to be zero). Sources per course are listed in `js/hole-data.js`.

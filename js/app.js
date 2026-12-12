@@ -27,6 +27,8 @@ function input(){
  if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60]])i[name]=readNumber(raw,name,min,max);
  i.powershot=[0,1,2,3].includes(Number(raw.powershot))?Number(raw.powershot):0;
+ // A special shot consumes at least one PS gauge. Never run it as 0PS.
+ if(i.shot!=='DUNK' && i.powershot===0)i.powershot=1;
  if(!CLUBS.some(x=>x[0]===i.club))throw Error('ไม้ที่เลือกไม่ถูกต้อง');
  i.powerSlot=15+(i.maxrange-230-i.bonus)/2;
  if(i.powerSlot<0||i.powerSlot>100)throw Error('ระยะ 1W และโบนัสไม่สัมพันธ์กับ Power Slot ของ Acrisio');
@@ -206,25 +208,33 @@ windDial.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setAngle(Number(form.elements.namedItem('angle').value)-1);}
 });
 
+const shotSelect=form.elements.namedItem('shot'),psSelect=form.elements.namedItem('powershot');
+function updateSpecialPS(){
+ const special=shotSelect.value!=='DUNK';
+ // Select 1PS when special shot is chosen; retain 2PS or Item when user explicitly selects it.
+ if(special && psSelect.value==='0')psSelect.value='1';
+ $('#psInfo').textContent=special
+  ?'ท่าพิเศษใช้ Power Shot อยู่แล้ว เริ่มที่ 1 เกจ (+10 yd); เลือก 2 เกจได้เมื่อใช้จริง'
+  :'Dunk ปกติไม่ใช้เกจ (สามารถเลือก Power Shot เพิ่มได้หากตีจริง)';
+}
+shotSelect.addEventListener('change',()=>{
+ if(shotSelect.value==='DUNK')psSelect.value='0';
+ else if(psSelect.value==='0')psSelect.value='1';
+ updateSpecialPS();remember();
+});
+psSelect.addEventListener('change',()=>{updateSpecialPS();remember();});
+updateSpecialPS();
 compass();
 $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').value=e.target.value;compass();remember();});
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{
   clearPowerHelp();
   status('กำลังตรวจสอบช็อตที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
-  // XLab's special shots require activating a Power Shot; a no-PS simulated
-  // TOMAHAWK/SPIKE/COBRA output is not an executable in-game shot.
-  if(i.shot!=='DUNK' && i.powershot===0){
-    display([],0,i);
-    showShotLimit('ท่า '+i.shot+' ต้องเปิด Power Shot ในเกมก่อน โปรดเลือก 1PS, 2PS หรือ Item +15 ที่คุณใช้จริง แล้วคำนวณใหม่');
-    status('ยังไม่คำนวณ: ท่าพิเศษต้องใช้ Power Shot');
-    return;
-  }
   for(const club of clubs){
    const type=CLUB_INFO[club]?.type;
    // Preserve short-game solver behavior; do not fabricate unsupported putting results.

@@ -35,3 +35,8 @@
 .holeSource{display:inline-block;margin-top:9px;color:#5be7c5;text-decoration:underline;font-size:.78rem}
 .holeSource[hidden]{display:none}
 @media(max-width:540px){.windRow{grid-template-columns:1fr}.dialFace{width:188px;height:188px}}
+
+/* V5.3.1 fixed geometry: arrow points UP at 0°, rotate clockwise for game angle. */
+.dialFace .gameArrow{position:absolute;left:50%;top:50%;width:104px;height:104px;display:block;transform:translate(-50%,-50%) rotate(0deg);transform-origin:50% 50%;pointer-events:none;filter:drop-shadow(0 3px 5px #0009);transition:transform 50ms linear;color:inherit;font-size:initial;line-height:normal}
+.dialFace .gameArrow svg{display:block;width:100%;height:100%}
+@media(max-width:540px){.dialFace .gameArrow{width:96px;height:96px}}

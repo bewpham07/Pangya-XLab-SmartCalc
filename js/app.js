@@ -1,4 +1,4 @@
-/* V5.4.2: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.4.3: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -10,7 +10,7 @@ const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA'];
 // Course names grounded in Pangya XLab official course gallery; no invented per-hole yardages.
 const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon','Blue Water','Sepia Wind','Wind Hill','Wiz Wiz','West Wiz','Blue Moon','Silvia Cannon','Ice Cannon','White Wiz','Shining Sand','Pink Wind','Deep Inferno','Ice Spa','Lost Seaway','Eastern Valley','Ice Inferno','Wiz City','Abbot Mine','Mystic Ruins','Grand Zodiac'];
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
-for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(window.XLAB_HOLE_DATA?.[c]?' · มีข้อมูลหลุม':' · รอข้อมูล');$('#course').append(op);}
+for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(()=>{const entry=window.XLAB_HOLE_DATA?.[c];if(!entry)return ' · ยังไม่มีตาราง Par';return ' · Par '+entry.par.filter(n=>[3,4,5].includes(n)).length+'/18 (Pangya เดิม)';})();$('#course').append(op);}
 const LIE_GROUND={fairway:100,rough95:95,rough90:90,bunker80:80};
 const defaultValues=Object.fromEntries(new FormData(form));
 const quickShotButtons=Array.from(document.querySelectorAll('[data-shot]'));
@@ -198,9 +198,9 @@ function renderHole({keepInputs=false}={}){
  if(!confirmedPar){
   holeMessage.textContent='หลุม '+hole+' · ยังไม่มีข้อมูล Par ที่ตรวจสอบได้ในฐานข้อมูลสำหรับสนามนี้ กรุณากรอกระยะ/ความสูงจากเกม';
  }else if(record===3){
-  holeMessage.textContent='หลุม '+hole+' · Par 3'+(pins?.length?' · มีตำแหน่งธงจาก Pangya Wiki '+pins.length+' ค่า':' · ไม่มีระยะธงที่ตรวจสอบได้ กรุณากรอกเอง');
+  holeMessage.textContent='หลุม '+hole+' · Par 3 (Pangya เดิม)'+(pins?.length?' · ระยะธงอ้างอิง '+pins.length+' ค่า (ไม่ใช่ XLab สด)':' · ยังไม่มีระยะธงอ้างอิง กรุณากรอกเอง');
  }else{
-  holeMessage.textContent='หลุม '+hole+' · Par '+record+' · ไม่เติมระยะอัตโนมัติ ให้กรอกระยะที่เหลือและความสูงจากเกมเอง';
+  holeMessage.textContent='หลุม '+hole+' · Par '+record+' (Pangya เดิม) · กรอกระยะและความสูงจาก XLab จริง';
  }
 }
 function applyPin(){

@@ -1,4 +1,4 @@
-/* V5.4.1: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.4.2: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -150,7 +150,29 @@ function showShotLimit(message){
  powerHelp.hidden=false;
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
-function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
+const autoCalcToggle=$('#autoCalc');
+let autoCalcTimer=null;
+let submitting=false;
+try{const saved=localStorage.getItem('xlab-auto-calc-v1');if(saved==='false')autoCalcToggle.checked=false;}catch{}
+function scheduleAutoCalc(){
+ if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
+ if(!autoCalcToggle.checked||submitting)return;
+ // Recalculate after the current input sequence has settled; rapid input never stacks expensive simulations.
+ autoCalcTimer=setTimeout(()=>{
+  autoCalcTimer=null;
+  if(!autoCalcToggle.checked||submitting)return;
+  form.requestSubmit();
+ },350);
+}
+function remember(recalculate=true){
+ try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}
+ if(recalculate)scheduleAutoCalc();
+}
+autoCalcToggle.addEventListener('change',()=>{
+ try{localStorage.setItem('xlab-auto-calc-v1',String(autoCalcToggle.checked));}catch{}
+ if(autoCalcToggle.checked)scheduleAutoCalc();
+ else if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
+});
 function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+a+'deg)';$('#angleSlider').value=Math.round(a);$('#windDialSpeed').textContent=String(form.elements.namedItem('wind').value||0)+'m';const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
 function initHoleList(){
@@ -292,9 +314,11 @@ $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});
 form.addEventListener('submit',e=>{
  e.preventDefault();
+ if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
+ submitting=true;
  try{
   clearPowerHelp();
   status('กำลังตรวจสอบช็อตที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
@@ -317,7 +341,8 @@ form.addEventListener('submit',e=>{
   if(!result.length){
     showShotLimit('โมเดลยังหาคำตอบที่ใช้ได้ในช่วงแรง 0–100% ไม่ได้ โปรดตรวจระยะหลุม ความสูง ทิศลม Spin และระยะอ้างอิงไม้ ไม่มีการบังคับใช้ Power Shot อัตโนมัติ');
   }
-  remember();
+  remember(false);
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);if(approximatePinUnconfirmed)pinAccuracyWarning.hidden=false;}
+ finally{submitting=false;}
 });
 })();

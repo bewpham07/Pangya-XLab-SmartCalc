@@ -69,6 +69,23 @@ function rank(results,i){
 }
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
 const fmt=(v,n=2)=>v.toFixed(n);
+function display(rows,attempted,i){
+ if(!rows.length){
+  $('#powerResult').textContent='—';
+  $('#powerResult').classList.remove('overPower');
+  $('#aimResult').textContent='—';
+  $('#bestShot').textContent='—';
+  $('#shotDetail').textContent='ไม่พบคำตอบจากโมเดลสำหรับค่าที่เลือก';
+  return;
+ }
+ const r=rows[0];
+ $('#powerResult').textContent=fmt(r.power)+'%';
+ $('#powerResult').classList.toggle('overPower',r.power>100);
+ $('#aimResult').textContent=(r.pb>=0?'+':'')+fmt(r.pb);
+ $('#bestShot').textContent=label(r.club)+' · '+r.shot;
+ $('#shotDetail').textContent='Power Shot '+['ปกติ','1PS','2PS','Item+15'][r.ps]+' · ระยะเบี่ยงในโมเดล '+fmt(r.aim)+' yd';
+ if(r.power>100)warnPower(r,i);
+}
 const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
 function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';}
 function warnPower(r,i){

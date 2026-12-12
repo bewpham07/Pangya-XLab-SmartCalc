@@ -194,3 +194,9 @@ Removed mentions of XLab from on-screen branding, page title, warnings and resul
 - Research: https://gameguidegameguide.blogspot.com/2013/09/pangya-backspin-guide.html ; https://pangyaxo.blogspot.com/ ; https://strategywiki.org/wiki/PangYa/Special_Shots ; https://pangyaxlab.com/guide/en/ .
 
 Note: the reported backspin adjusted yard value is a power-equivalent calculation input and **must not** be described as a measured or predicted landing point.
+
+
+## V5.6.1 — green contour considerations for Backspin
+- Added separate green direction, green speed, and intended landing-surface inputs within the course/hole group. They are distinct from stance Slope / Ground%.
+- Backspin output reads these inputs and warns of missing information, lateral or outward slope, complex contours, or non-green landing areas.
+- These qualitative descriptions do not numerically modify estimated power because the current model lacks validated contour-to-roll-back measurements. Backspin remains an experimental starting power estimate, not a chip-in prediction.

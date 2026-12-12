@@ -67,3 +67,7 @@
 
 /* V5.3.4: near-limit simulator results are not silently dropped */
 .overPower{color:#ffc86e!important}
+
+/* V5.3.5: show only model power, hide uncalibrated aiming figures */
+.metricGridSingle{grid-template-columns:minmax(0,1fr)}
+.metricGridSingle .metric strong{font-size:2.35rem}

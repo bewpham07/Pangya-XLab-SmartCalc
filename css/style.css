@@ -283,3 +283,14 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .greenFields select{width:100%;min-width:0}
 .greenPanelNote{margin:12px 0 0;color:#a7c4cc;font-size:.72rem;line-height:1.6}
 @media(max-width:760px){.greenFields{grid-template-columns:1fr}}
+
+/* V5.6.2 source-linked green reference and optional manual aiming offset */
+.greenResearch{margin-top:14px;padding-top:12px;border-top:1px solid #32636a}
+.greenResearch>strong{color:#bdf9e9;font-size:.8rem}
+.greenResearch>p{font-size:.75rem;line-height:1.65;color:#c3dbe0;margin:8px 0}
+.greenResearchAction{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#applyResearchedGreen{background:#136b61;color:#edfff9;border:1px solid #62bdab;padding:9px;border-radius:7px;font-size:.75rem}
+.greenResearchAction a{color:#76ddcd;font-size:.75rem}
+.greenResearch label{font-size:.76rem;display:block;margin-top:7px}
+#greenAimCorrection{max-width:170px}
+.greenResearchHint{display:block;margin-top:8px;color:#98b9c0;font-size:.71rem;line-height:1.55}

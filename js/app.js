@@ -1,4 +1,4 @@
-/* V5.4.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.4.1: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -13,6 +13,25 @@ for(const [value,label] of CLUBS){const op=document.createElement('option');op.v
 for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(window.XLAB_HOLE_DATA?.[c]?' · มีข้อมูลหลุม':' · รอข้อมูล');$('#course').append(op);}
 const LIE_GROUND={fairway:100,rough95:95,rough90:90,bunker80:80};
 const defaultValues=Object.fromEntries(new FormData(form));
+const quickShotButtons=Array.from(document.querySelectorAll('[data-shot]'));
+const miniBar=$('#mobileResultBar');
+function syncShotButtons(){
+ const current=form.elements.namedItem('shot').value;
+ quickShotButtons.forEach(btn=>{
+  const selected=btn.dataset.shot===current;
+  btn.classList.toggle('isActive',selected);
+  btn.setAttribute('aria-pressed',String(selected));
+ });
+}
+function updateMiniResults(){
+ const power=$('#powerResult').textContent;
+ const aim=$('#aimResult').textContent;
+ const valid=power!=='—'&&aim!=='—';
+ miniBar.hidden=!valid;
+ $('#miniPower').textContent=power;
+ $('#miniAim').textContent=aim;
+}
+
 const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage'),holeSource=$('#holeSource'),pinAccuracyWarning=$('#pinAccuracyWarning');
 let approximatePinUnconfirmed=false;
 const finite=Number.isFinite;
@@ -91,6 +110,7 @@ function display(rows,attempted,i){
   $('#conditionResult').hidden=true;
   $('#bestShot').textContent='—';
   $('#shotDetail').textContent='ไม่พบแรงตีที่ใช้ได้สำหรับค่าที่เลือก';
+  updateMiniResults();
   return;
  }
  const r=rows[0];
@@ -111,6 +131,7 @@ function display(rows,attempted,i){
  $('#pbResult').textContent=(pb>=0?'+':'')+fmt(pb)+' PB';
  $('#squareResult').textContent=(squares>=0?'+':'')+fmt(squares)+' ช่อง';
  $('#aimDetail').hidden=false;
+ updateMiniResults();
  const conditionResult=$('#conditionResult');
  conditionResult.textContent='อากาศ '+({clear:'ปกติ',rain:'ฝน',snow:'หิมะ'}[i.weather])+' · '+fmt(i.ground,1)+'% Ground'+(i.lie==='custom'?' (กรอกเอง)':' (ตัวอย่าง)')+' · Slope '+fmt(i.slope,1)+' · ชดเชยอากาศ '+(i.weatherAdjust>=0?'+':'')+fmt(i.weatherAdjust,1)+' yd';
  conditionResult.hidden=false;
@@ -251,19 +272,27 @@ function updateSpecialPS(){
   ?'ท่าพิเศษใช้ Power Shot อยู่แล้ว เริ่มที่ 1 เกจ (+10 yd); เลือก 2 เกจได้เมื่อใช้จริง'
   :'Dunk ปกติไม่ใช้เกจ (สามารถเลือก Power Shot เพิ่มได้หากตีจริง)';
 }
-shotSelect.addEventListener('change',()=>{
+quickShotButtons.forEach(btn=>btn.addEventListener('click',()=>{
+ shotSelect.value=btn.dataset.shot;
+ shotSelect.dispatchEvent(new Event('change',{bubbles:true}));
+ document.getElementById('calculate').focus({preventScroll:true});
+}));
+$('#scrollToResults').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
+$('#miniDetail').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
+shotSelect.addEventListener('change',()=>{syncShotButtons();
  if(shotSelect.value==='DUNK')psSelect.value='0';
  else if(psSelect.value==='0')psSelect.value='1';
  updateSpecialPS();remember();
 });
 psSelect.addEventListener('change',()=>{updateSpecialPS();remember();});
 updateSpecialPS();
+syncShotButtons();
 compass();
 $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').value=e.target.value;compass();remember();});
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();renderConditionsHint();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{

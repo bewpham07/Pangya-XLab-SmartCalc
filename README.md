@@ -206,3 +206,9 @@ Note: the reported backspin adjusted yard value is a power-equivalent calculatio
 - From https://gameguidegameguide.blogspot.com/2013/09/pangya-backspin-guide.html: historical Ice Spa hole 2: 0 tile, hole 6: -0.7 tile (left), hole 10: +0.7 tile (right). Conditions 1W 250 yd, Spin 9, wind 1m; not global hole constants. The sample can only be copied after matching these key inputs, and still needs matching pin and approach.
 - Qualitative Abbot Mine holes 1, 2, 9 observations from https://ayeven.wordpress.com/2013/10/16/guide-and-tips-on-abbot-mines/ ; no made-up default adjustment.
 - Editable green-only tile AIM correction. Backspin displays that as a separate component while keeping total AIM unspecified; does not adjust Power or back-roll because validated landing physics is unavailable.
+
+
+## V5.6.3 — disable experimental Backspin UI
+- User requested simplifying the calculator. Hid the green contour/research section and disabled all Backspin offers, selection buttons and shot option. The UI again contains only Dunk, Tomahawk, Spike and Cobra.
+- Backspin/green code and historical research remain stored in source but are not exposed, and an old browser-saved BACKSPIN selection resets to DUNK on startup. Existing shot inputs, Auto CAL, ground slope, course/hole selection and original physics are unaffected.
+- Standard Dunk/Power Shot selection remains; also corrected an old condition that unexpectedly selected 1PS when switching to Dunk.

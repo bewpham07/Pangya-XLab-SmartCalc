@@ -157,3 +157,9 @@ The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -
 - Flat resets Fairway 100% and Slope 0; left/right preset Slope -1/+1 only, retaining the selected surface and Ground %. Rough and Bunker preset example Ground 95%/80% respectively **only on first switching to that surface**.
 - Players can freely override Ground % (1–100 according to model validator) and Slope (-100 to 100) with the existing numeric fields. Manual values retain the selected rough/bunker type and are passed unchanged into Acrisio physics. Multiple cards can be active (e.g. left tilt + bunker).
 - Auto CAL, numeric error highlights and local-storage restore preserved. Values are estimated presets, not guaranteed XLab lie physics or slope signs.
+
+
+## V5.4.8 — grouped lie controls
+- Consolidated the five visual Lie/Slope preset cards, surface dropdown, editable Ground %, editable Slope, and ± slope adjustment buttons in one visible panel. Removed the formerly duplicated numeric Ground/Slope inputs from the basic input grid and moved their original DOM elements into the visual Lie panel (no duplicate names or IDs).
+- Advanced accordion now concerns weather (clear/rain/snow) and optional yard adjustment only. Existing field names and hooks remain intact, preserving Auto CAL, local storage, error focus and original Acrisio physics.
+- Ground % manual override continues to work for Rough and Bunker regardless of illustrative preset percentages; ball tilt can coexist with either surface.

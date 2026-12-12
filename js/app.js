@@ -318,30 +318,60 @@ windDial.addEventListener('keydown',e=>{
 });
 
 const weatherSelect=form.elements.namedItem('weather'),lieSelect=form.elements.namedItem('lie'),groundInput=form.elements.namedItem('ground'),slopeInput=form.elements.namedItem('slope'),weatherAdjustInput=form.elements.namedItem('weatherAdjust');
+const lieVisualButtons=Array.from(document.querySelectorAll('[data-lie-visual]'));
+function syncLieVisual(){
+ const lie=lieSelect.value,slope=Number(slopeInput.value),ground=groundInput.value;
+ const selected={
+  flat:lie==='fairway'&&slope===0,
+  left:Number.isFinite(slope)&&slope<0,
+  right:Number.isFinite(slope)&&slope>0,
+  rough:lie==='rough95'||lie==='rough90',
+  bunker:lie==='bunker80'
+ };
+ lieVisualButtons.forEach(btn=>{
+  const active=!!selected[btn.dataset.lieVisual];
+  btn.classList.toggle('isActive',active);
+  btn.setAttribute('aria-pressed',String(active));
+ });
+ const surface=selected.bunker?'Bunker':selected.rough?'Rough':lie==='fairway'?'Fairway':'Ground กำหนดเอง';
+ const tilt=selected.left?' · เอียงซ้าย':selected.right?' · เอียงขวา':' · ลูกเรียบ';
+ $('#lieVisualFeedback').textContent=surface+' · Ground '+ground+'%'+tilt+' (Slope '+slopeInput.value+') · ใช้เลขที่แสดงในเกมเป็นหลัก';
+}
+lieVisualButtons.forEach(btn=>btn.addEventListener('click',()=>{
+ const preset=btn.dataset.lieVisual;
+ if(preset==='flat'){lieSelect.value='fairway';groundInput.value='100';slopeInput.value='0';}
+ if(preset==='left')slopeInput.value=String(Number(slopeInput.value)<0?Number(slopeInput.value):-1);
+ if(preset==='right')slopeInput.value=String(Number(slopeInput.value)>0?Number(slopeInput.value):1);
+ if(preset==='rough'){if(lieSelect.value!=='rough95'&&lieSelect.value!=='rough90'){lieSelect.value='rough95';groundInput.value='95';}}
+ if(preset==='bunker'){if(lieSelect.value!=='bunker80'){lieSelect.value='bunker80';groundInput.value='80';}}
+ renderConditionsHint();syncLieVisual();remember();
+}));
+
 function renderConditionsHint(){
  $('#conditionsHint').textContent=(weatherSelect.value==='clear'?'อากาศปกติ ไม่เพิ่มระยะโดยค่าเริ่มต้น':'ฝน/หิมะ: เพิ่มระยะอ้างอิง ~2 yd ตามคู่มือ Pangya รุ่นเก่า (แก้ค่าได้); ไม่ใช่ค่ารับรองของ XLab')+
   ' · Ground '+groundInput.value+'% ส่งเข้า Engine; Slope '+slopeInput.value+' ส่งเป็นค่าเอียง ไม่ใช่จำนวนช่องเล็ง';
 }
 weatherSelect.addEventListener('change',()=>{
  weatherAdjustInput.value=weatherSelect.value==='clear'?'0':'2';
- renderConditionsHint();remember();
+ renderConditionsHint();syncLieVisual();remember();
 });
 lieSelect.addEventListener('change',()=>{
  if(Object.hasOwn(LIE_GROUND,lieSelect.value))groundInput.value=String(LIE_GROUND[lieSelect.value]);
- renderConditionsHint();remember();
+ renderConditionsHint();syncLieVisual();remember();
 });
 groundInput.addEventListener('input',()=>{
- if(lieSelect.value!=='custom'&&Number(groundInput.value)!==LIE_GROUND[lieSelect.value])lieSelect.value='custom';
- renderConditionsHint();remember();
+ // Manual Ground % takes precedence: keep the chosen Rough/Bunker classification.
+ // Never replace the lie type with 'custom' solely because 80%/95% was edited.
+ renderConditionsHint();syncLieVisual();remember();
 });
-slopeInput.addEventListener('input',()=>{renderConditionsHint();remember();});
+slopeInput.addEventListener('input',()=>{renderConditionsHint();syncLieVisual();remember();});
 weatherAdjustInput.addEventListener('input',()=>{renderConditionsHint();remember();});
 document.querySelectorAll('[data-slope]').forEach(btn=>btn.addEventListener('click',()=>{
  const n=Number(btn.dataset.slope);
  slopeInput.value=String(n===0?0:Math.round((Number(slopeInput.value)+n)*10)/10);
- renderConditionsHint();remember();
+ renderConditionsHint();syncLieVisual();remember();
 }));
-renderConditionsHint();
+renderConditionsHint();syncLieVisual();
 const shotSelect=form.elements.namedItem('shot'),psSelect=form.elements.namedItem('powershot');
 function updateSpecialPS(){
  const special=shotSelect.value!=='DUNK';
@@ -372,7 +402,7 @@ form.elements.namedItem('angle').addEventListener('input',()=>{compass();remembe
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});
 form.addEventListener('change',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();});
-$('#reset').addEventListener('click',()=>{clearAllValidation();approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});
+$('#reset').addEventListener('click',()=>{clearAllValidation();approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();syncLieVisual();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  const autoDriven=!e.submitter;

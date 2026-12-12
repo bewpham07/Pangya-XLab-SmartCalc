@@ -1,4 +1,4 @@
-/* V5.4.6: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.6.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Aim/PB outputs are illustrative model values.
  */
 (() => {
@@ -6,7 +6,7 @@
 const $ = s=>document.querySelector(s);
 const form=$('#form');
 const CLUBS=[['_1W','1W'],['_2W','2W'],['_3W','3W'],['_2I','2I'],['_3I','3I'],['_4I','4I'],['_5I','5I'],['_6I','6I'],['_7I','7I'],['_8I','8I'],['_9I','9I'],['PW','PW'],['SW','SW'],['PT1','PT1'],['PT2','PT2']];
-const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA'];
+const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA','BACKSPIN'];
 // Course names grounded in Pangya Pangya official course gallery; no invented per-hole yardages.
 const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon','Blue Water','Sepia Wind','Wind Hill','Wiz Wiz','West Wiz','Blue Moon','Silvia Cannon','Ice Cannon','White Wiz','Shining Sand','Pink Wind','Deep Inferno','Ice Spa','Lost Seaway','Eastern Valley','Ice Inferno','Wiz City','Abbot Mine','Mystic Ruins','Grand Zodiac'];
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
@@ -26,7 +26,7 @@ function syncShotButtons(){
 function updateMiniResults(){
  const power=$('#powerResult').textContent;
  const aim=$('#aimResult').textContent;
- const valid=power!=='—'&&aim!=='—';
+ const valid=power!=='—';
  miniBar.hidden=!valid;
  $('#miniPower').textContent=power;
  $('#miniAim').textContent=aim;
@@ -101,7 +101,8 @@ function input(){
  if(i.adjustedDistance<=0)throw Error('ระยะรวมหลังชดเชยอากาศต้องมากกว่า 0');
  i.powershot=[0,1,2,3].includes(Number(raw.powershot))?Number(raw.powershot):0;
  // A special shot consumes at least one PS gauge. Never run it as 0PS.
- if(i.shot!=='DUNK' && i.powershot===0)i.powershot=1;
+ if(i.shot!=='DUNK' && i.shot!=='BACKSPIN' && i.powershot===0)i.powershot=1;
+ if(i.shot==='BACKSPIN')i.powershot=0;
  if(!CLUBS.some(x=>x[0]===i.club))throw Error('ไม้ที่เลือกไม่ถูกต้อง');
  i.powerSlot=15+(i.maxrange-230-i.bonus)/2;
  if(i.powerSlot<0||i.powerSlot>100)throw Error('ระยะ 1W และโบนัสไม่สัมพันธ์กับ Power Slot ของ Acrisio');
@@ -136,6 +137,36 @@ function simulate(i,club,shot,ps){
  if(i.adjustedDistance > range*(shot==='DUNK'?1.15:1.30))return null;
  return {club,shot,ps,power:percentage,aim:lateral,pb,range,nominal:range*found.power};
 }
+/* Historical backspin CHIP-IN estimate, NOT the Acrisio Dunk airborne crossing.
+ * Old community guides suggest ~18-20 yd of wood overshoot for 1W, followed by
+ * elevation/wind correction. The rolling-back distance is NOT simulated.
+ * Do not claim the ball will land or return to the hole exactly.
+ */
+const BACKSPIN_OVERSHOOT={_1W:18,_2W:17,_3W:16,_2I:15,_3I:15,_4I:14,_5I:14,_6I:14,_7I:14,_8I:14,_9I:14,PW:14,SW:14};
+function estimateBackspin(i){
+ const extra=BACKSPIN_OVERSHOOT[i.club];
+ if(extra===undefined)return null;
+ const p=player(i),club=new Club();
+ club.init(CLUB_INFO[i.club]);
+ const nominal=club.getRange(p.options,p.pwr,0);
+ if(!Number.isFinite(nominal)||nominal<=0)return null;
+ // Estimate wind-distance correction using the original physics at a nearby
+ // reference crossing, to avoid inventing a fixed wind-per-metre constant.
+ const ref=Math.max(10,Math.min(i.adjustedDistance,nominal*0.91));
+ const at=w=>{
+  const f=find_power(p,CLUB_INFO[i.club],SHOT_TYPE.DUNK,0,ref,i.height,w,
+   (360-i.angle)%360,i.ground,Math.min(9,Math.max(0,i.spin)),i.curve,i.slope);
+  return f&&Number.isFinite(f.power)&&f.power>0?f.power:null;
+ };
+ const withWind=at(i.wind),still=at(0);
+ const windYards=withWind!==null&&still!==null?(withWind-still)*nominal:0;
+ const targetYards=i.adjustedDistance+extra+i.height*1.094+windYards;
+ const percent=targetYards/nominal*100*(100/i.ground);
+ if(!Number.isFinite(percent)||percent<=0||percent>100)return null;
+ return {club:i.club,shot:'BACKSPIN',ps:0,power:percent,range:nominal,
+  nominal:nominal*percent/100,modifier:extra,targetYards,windYards,
+  approximate:true,aim:null,pb:null};
+}
 function candidates(i){return [i.club];}
 function rank(results,i){
  // Prefer normal-strength controllable shots (60-100%) and a smaller simulated deviation;
@@ -169,11 +200,30 @@ function display(rows,attempted,i){
  // r.range includes the exact selected club and Power Shot in the Acrisio engine.
  const gaugeYards=r.range*r.power/100;
  $('#powerYardResult').textContent=fmt(gaugeYards,2)+' yd';
- $('#powerYardBasis').textContent=fmt(r.power)+'% × เกจ '+fmt(r.range,1)+' yd (รวม Power Shot)';
- $('#powerYardExplanation').textContent='ระยะหลุม '+fmt(i.distance,2)+' yd · '+fmt(gaugeYards,2)+' yd เป็นเพียงค่าเทียบสเกลเกจ ไม่ใช่ระยะที่ลูกต้องบิน';
+ $('#powerYardBasis').textContent=fmt(r.power)+'% × เกจ '+fmt(r.range,1)+' yd'+(r.shot==='BACKSPIN'?' (ไม่ใช้ PS)':' (รวม Power Shot)');
+ $('#powerYardExplanation').textContent='ระยะหลุม '+fmt(i.distance,2)+' yd · '+fmt(gaugeYards,2)+' yd เป็นเพียงค่าเทียบสเกลเกจ'+(r.shot==='BACKSPIN'?' และไม่ใช่ระยะที่ลูกจะหยุด':' ไม่ใช่ระยะที่ลูกต้องบิน');
  $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
  // Acrisio's signed lateral result is the model compensation, not a validated Pangya HUD scale.
+ if(r.shot==='BACKSPIN'){
+  $('#aimResult').textContent='—';
+  $('#aimDirection').textContent='ยังไม่มีสูตร AIM ที่ตรวจสอบได้สำหรับ Backspin';
+  $('#pbResult').textContent='—';
+  $('#squareResult').textContent='—';
+  $('#aimDetail').hidden=true;
+  updateMiniResults();
+  const conditionResult=$('#conditionResult');
+  conditionResult.textContent='Backspin 0PS · Spin '+i.spin+
+   ' · ชดเชยจุดตกตัวอย่าง +'+fmt(r.modifier,1)+' yd · ลม '+fmt(r.windYards,1)+' yd';
+  conditionResult.hidden=false;
+  $('#shotDetail').textContent='Backspin 0PS · Power เป็นค่าประมาณจากสูตร Pangya รุ่นเก่า ไม่ใช่จุดหยุดของลูก';
+  powerHelpTitle.textContent='Backspin: ให้ลูกตกเลยหลุมแล้วหมุนกลับ';
+  powerHelpText.textContent='ประมาณเป้าหมายจุดตก '+fmt(r.targetYards,1)+
+   ' yd (รวมความสูง/ลมจากสูตรอ้างอิง) · ยังไม่ได้จำลองการกระดอน/ย้อนกลับหลังตกพื้น '+
+   'ควรทดลองกับพื้นหลังหลุมที่ปลอดภัย และปรับค่าจากการตีจริง';
+  powerHelp.hidden=false;
+  return;
+ }
  const pb=r.pb;
  const squares=pb*0.22; // Sourced historic Pangya 640x480, max zoom method.
  const direction=Math.abs(pb)<0.005?'ตรงกลาง (โมเดล)':(pb<0?'ซ้าย (ตามสัญลักษณ์โมเดล)':'ขวา (ตามสัญลักษณ์โมเดล)');
@@ -194,8 +244,29 @@ function display(rows,attempted,i){
  }
 }
 const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
-function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';if(useGame280)useGame280.hidden=true;dunkRangeHint.hidden=true;tryOnePS.hidden=true;}
+function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';if(useGame280)useGame280.hidden=true;dunkRangeHint.hidden=true;tryOnePS.hidden=true;backspinOffer.hidden=true;}
 const dunkRangeHint=$('#dunkRangeHint');
+const backspinOffer=$('#backspinOffer');
+const backspinOfferTitle=$('#backspinOfferTitle');
+const backspinOfferText=$('#backspinOfferText');
+$('#useBackspin').addEventListener('click',()=>{
+ const selected=form.elements.namedItem('shot');
+ selected.value='BACKSPIN';
+ form.elements.namedItem('powershot').value='0';
+ if(Number(form.elements.namedItem('spin').value)<9)form.elements.namedItem('spin').value='9';
+ selected.dispatchEvent(new Event('change',{bubbles:true}));
+ form.requestSubmit();
+});
+function showBackspinAlternative(i){
+ backspinOffer.hidden=true;
+ if(i.shot!=='DUNK'||i.powershot!==0)return;
+ const trial=estimateBackspin({...i,shot:'BACKSPIN',powershot:0,spin:Math.max(i.spin,9)});
+ if(!trial)return;
+ backspinOfferTitle.textContent='ทางเลือกไม่ใช้เกจ: Backspin 0PS';
+ backspinOfferText.textContent='สูตรผู้เล่นเดิมประเมิน Power ~'+fmt(trial.power)+
+  '% · Spin แนะนำเริ่ม 9 · ลูกควรตกเลยหลุมแล้วหมุนกลับ แต่ยังไม่มีสูตรยืนยันระยะกระดอนและย้อนกลับ';
+ backspinOffer.hidden=false;
+}
 const tryOnePS=$('#tryOnePS');
 tryOnePS.addEventListener('click',()=>{
  form.elements.namedItem('powershot').value='1';
@@ -428,11 +499,13 @@ document.querySelectorAll('[data-slope]').forEach(btn=>btn.addEventListener('cli
 renderConditionsHint();syncLieVisual();
 const shotSelect=form.elements.namedItem('shot'),psSelect=form.elements.namedItem('powershot');
 function updateSpecialPS(){
- const special=shotSelect.value!=='DUNK';
+ const special=shotSelect.value!=='DUNK'&&shotSelect.value!=='BACKSPIN';
  // Select 1PS when special shot is chosen; retain 2PS or Item when user explicitly selects it.
  if(special && psSelect.value==='0')psSelect.value='1';
- $('#psInfo').textContent=special
-  ?'ท่าพิเศษใช้ Power Shot อยู่แล้ว เริ่มที่ 1 เกจ (+10 yd); เลือก 2 เกจได้เมื่อใช้จริง'
+ if(shotSelect.value==='BACKSPIN')psSelect.value='0';
+ $('#psInfo').textContent=shotSelect.value==='BACKSPIN'
+  ?'Backspin ใช้ 0PS · ตั้ง Spin เริ่มต้น 9 (ถ้าในเกมตั้งได้) · ตัวเลข Power เป็นสูตรประมาณ'
+  :special?'ท่าพิเศษใช้ Power Shot อยู่แล้ว เริ่มที่ 1 เกจ (+10 yd); เลือก 2 เกจได้เมื่อใช้จริง'
   :'Dunk ปกติไม่ใช้เกจ (สามารถเลือก Power Shot เพิ่มได้หากตีจริง)';
 }
 quickShotButtons.forEach(btn=>btn.addEventListener('click',()=>{
@@ -443,7 +516,8 @@ quickShotButtons.forEach(btn=>btn.addEventListener('click',()=>{
 $('#scrollToResults').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
 $('#miniDetail').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
 shotSelect.addEventListener('change',()=>{syncShotButtons();
- if(shotSelect.value==='DUNK')psSelect.value='0';
+ if(shotSelect.value==='DUNK'||shotSelect.value==='BACKSPIN')psSelect.value='0';
+ if(shotSelect.value==='BACKSPIN'&&Number(form.elements.namedItem('spin').value)<9)form.elements.namedItem('spin').value='9';
  else if(psSelect.value==='0')psSelect.value='1';
  updateSpecialPS();remember();
 });
@@ -481,21 +555,21 @@ form.addEventListener('submit',e=>{
     // Calculate only the explicitly selected shot; no comparison table.
     for(const ps of [i.powershot]){
       attempted++;
-      try{const r=simulate(i,club,shot,ps);if(r)result.push(r);else fail++;}catch{fail++;}
+      try{const r=shot==='BACKSPIN'?estimateBackspin(i):simulate(i,club,shot,ps);if(r)result.push(r);else fail++;}catch{fail++;}
     }
    }
   }
   rank(result,i);display(result,attempted,i);
 
   const more=' · ไม้ '+label(i.club);
-  status(result.length?'ผลจำลอง '+i.shot+more+' — ยังไม่ยืนยันว่าตีลงหลุมได้จริง':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
+  status(result.length?(i.shot==='BACKSPIN'?'ผลสูตรประมาณ Backspin 0PS'+more+' — ต้องทดลองระยะตกและหมุนกลับในเกม':'ผลจำลอง '+i.shot+more+' — ยังไม่ยืนยันว่าตีลงหลุมได้จริง'):'ไม่มีแรงตี 0–100% ที่คำนวณได้สำหรับ '+i.shot+more);
   if(!result.length){
     let diagnostic=null;
     try{
       // The upstream solver deliberately returns >100% (up to 130%) as an
       // unreachable-range diagnostic. Never present this as a playable shot.
       const p=player(i);
-      diagnostic=find_power(p,CLUB_INFO[i.club],SHOT_TYPE[i.shot],i.powershot,
+      if(i.shot!=='BACKSPIN')diagnostic=find_power(p,CLUB_INFO[i.club],SHOT_TYPE[i.shot],i.powershot,
         i.adjustedDistance,i.height,i.wind,(360-i.angle)%360,i.ground,i.spin,i.curve,i.slope);
     }catch{}
     const required=diagnostic&&Number.isFinite(diagnostic.power)&&diagnostic.power>1
@@ -503,12 +577,13 @@ form.addEventListener('submit',e=>{
     const rangeHint=i.club==='_1W'
       ?' ตรวจระยะ 1W ที่กรอก: '+fmt(i.maxrange,0)+'y เทียบกับระยะหลุม '+fmt(i.distance,2)+'y และตรวจเลข 1W บนหน้าจอเกมอีกครั้ง'
       :' ตรวจระยะอ้างอิงไม้และข้อมูลในเกมอีกครั้ง';
-    showShotLimit('หาแรงตี 0–100% ไม่ได้'+required+' ·'+rangeHint);
+    showShotLimit(i.shot==='BACKSPIN'?'สูตรประมาณ Backspin เกิน 100% หรือไม่รองรับไม้/เงื่อนไขนี้ · ลองลดระยะหรือเปลี่ยนไม้':'หาแรงตี 0–100% ไม่ได้'+required+' ·'+rangeHint);
     if(i.club==='_1W'&&i.shot==='DUNK'&&i.maxrange===230){
       powerHelpText.textContent+=' · ภาพเกมที่คุณส่งมาระบุ 1W 280y แต่เว็บยังเป็น 230y';
       useGame280.hidden=false;
     }
     renderDunkRange(i,diagnostic);
+    showBackspinAlternative(i);
   }
   remember(false);
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);if(approximatePinUnconfirmed)pinAccuracyWarning.hidden=false;}

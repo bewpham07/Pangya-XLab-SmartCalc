@@ -263,3 +263,12 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .dunkRangeHint{margin-top:11px;border:1px solid #366f8b;border-radius:8px;padding:11px 12px;background:#123342;color:#d1eafa;font-size:.8rem;line-height:1.7}
 .dunkRangeHint[hidden],#tryOnePS[hidden]{display:none!important}
 #tryOnePS{display:block;margin-top:12px;border-color:#6ac6ad;background:#115c57;color:#edfff7;font-size:.84rem;font-weight:800;min-height:42px}
+
+/* V5.6.0: Backspin 0PS, no unverified roll/aim output */
+.shotButtons{grid-template-columns:repeat(5,minmax(0,1fr))}
+.shotButtons button{white-space:normal}
+.backspinOffer{margin-top:12px;padding:12px;border:1px solid #4fa797;background:#113931;border-radius:10px;color:#ddfff4;line-height:1.6}
+.backspinOffer[hidden]{display:none}
+.backspinOffer strong{display:block;font-size:.85rem}.backspinOffer p{font-size:.77rem;margin:6px 0 9px;color:#c6e4df}
+#useBackspin{background:#0e7771;color:#f4fffc;border:1px solid #6fdcc4;font-weight:800}
+@media(max-width:540px){.shotButtons{gap:3px}.shotButtons button{font-size:.61rem;padding:10px 0}}

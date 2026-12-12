@@ -212,3 +212,18 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .lieVisualFeedback{font-size:.74rem;color:#a5d5d2;margin:11px 0 0;line-height:1.5}
 #windSection{order:4}#courseSection{order:5}.holePanel{order:6}#advancedDetails{order:7}.extraInputs{order:8}.formHelp{order:9}#calculate{order:10}.calcHint{order:11}
 @media(max-width:540px){.lieVisualPanel{padding:10px}.lieVisualOptions{gap:4px}.lieVisualOption{padding:6px 2px}.lieVisualOption svg{height:47px}.lieVisualOption strong{font-size:.66rem}.lieVisualOption small{font-size:.55rem}}
+
+/* V5.4.8: one cohesive ball/lie card. No duplicate Ground/Slope controls. */
+.lieVisualPanel{order:3;margin:0 0 12px;padding:15px}
+.lieVisualHead{margin-bottom:14px}
+.lieControlsGroup{margin-top:14px;border-top:1px solid #335466;padding-top:13px}
+.lieControlsTitle{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:.83rem;font-weight:750;color:#e1f5f2;margin-bottom:11px}
+.lieControlsTitle span{font-size:.71rem;font-weight:450;color:#93b5c5}
+.lieValueGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lieValueGrid label{display:flex;flex-direction:column;gap:7px;font-size:.78rem;font-weight:650;color:#b5d0db;min-width:0}
+.lieValueGrid input,.lieValueGrid select{min-height:41px}
+.lieControlsGroup .slopeAdjust{padding-top:11px;margin-top:12px}
+.lieVisualFeedback{padding:8px 10px;margin:12px 0 0;border-radius:7px;background:#143a43;font-size:.75rem}
+#advancedDetails .weatherGrid{grid-template-columns:1fr}
+@media(max-width:700px){.lieValueGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lieValueGrid label:first-child{grid-column:1/-1}}
+@media(max-width:420px){.lieControlsTitle{flex-direction:column;gap:3px}.lieValueGrid{gap:8px}}

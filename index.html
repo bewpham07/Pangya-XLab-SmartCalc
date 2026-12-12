@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.3.8</title><link rel="stylesheet" href="./css/style.css?v=5.3.8">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.8"></script>
-<script defer src="./js/hole-data.js?v=5.3.8"></script>
-<script defer src="./js/app.js?v=5.3.8"></script>
+<title>Pangya XLab SmartCalc V5.3.9</title><link rel="stylesheet" href="./css/style.css?v=5.3.9">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.9"></script>
+<script defer src="./js/hole-data.js?v=5.3.9"></script>
+<script defer src="./js/app.js?v=5.3.9"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.8 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.9 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par 3 บางสนามมีค่าธงจาก Pangya Wiki รุ่นเดิม ตรวจตัวเลขกับ XLab ทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
@@ -63,7 +63,7 @@
 <label>Slope<div class="inputUnit"><input name="slope" type="number" min="-100" max="100" step="0.1" value="0" required><span>value</span></div></label>
 <label>Spin<div class="inputUnit"><input name="spin" type="number" min="-30" max="30" step="1" value="0" required><span>value</span></div></label>
 <label>Curve<div class="inputUnit"><input name="curve" type="number" min="-30" max="30" step="1" value="0" required><span>value</span></div></label>
-</div><div class="shotPicker"><label for="shot">เลือกท่าตี</label><select name="shot" id="shot"><option value="DUNK">Dunk (ตีปกติ)</option><option value="TOMAHAWK">Tomahawk</option><option value="SPIKE">Spike</option><option value="COBRA">Cobra</option></select></div><div class="courseRow extraInputs"><label>Power Shot<select name="powershot"><option value="0">ปกติ (+0 yd)</option><option value="1">1 Power Shot (+10 yd)</option><option value="2">2 Power Shot (+20 yd)</option><option value="3">Item Power Shot (+15 yd)</option></select></label><label>โบนัสระยะอุปกรณ์ (yd)<div class="inputUnit"><input name="bonus" type="number" min="-20" max="60" step="0.5" value="0"><span>yd</span></div></label></div><p class="formHelp">หมายเหตุ: ใช้ระยะ 1W ที่แสดงในเกมเป็นค่าอ้างอิงสำหรับไม้ Wood ส่วน Iron / Wedge ใช้ฐานของ Acrisio และโบนัสอุปกรณ์ที่กรอกไว้ เป็นการประมาณ ไม่ใช่การอ่านข้อมูลจากเกม</p>
+</div><div class="shotPicker"><label for="shot">เลือกท่าตี</label><select name="shot" id="shot"><option value="DUNK">Dunk (ตีปกติ)</option><option value="TOMAHAWK">Tomahawk</option><option value="SPIKE">Spike</option><option value="COBRA">Cobra</option></select></div><div class="courseRow extraInputs"><label>ระดับเกจ Power Shot<select name="powershot" id="powershot"><option value="0">ไม่ใช้เกจ (Dunk ปกติ)</option><option value="1">1 เกจ (+10 yd) · ท่าพิเศษมาตรฐาน</option><option value="2">2 เกจ (+20 yd)</option><option value="3">Item +15 yd</option></select><small id="psInfo" class="psInfo">Dunk ปกติไม่ใช้เกจ Power Shot</small></label><label>โบนัสระยะอุปกรณ์ (yd)<div class="inputUnit"><input name="bonus" type="number" min="-20" max="60" step="0.5" value="0"><span>yd</span></div></label></div><p class="formHelp">หมายเหตุ: ใช้ระยะ 1W ที่แสดงในเกมเป็นค่าอ้างอิงสำหรับไม้ Wood ส่วน Iron / Wedge ใช้ฐานของ Acrisio และโบนัสอุปกรณ์ที่กรอกไว้ เป็นการประมาณ ไม่ใช่การอ่านข้อมูลจากเกม</p>
 <button type="submit" id="calculate" class="primary">◎ คำนวณช็อต (CALCULATE)</button>
 </form>
 </section></main>

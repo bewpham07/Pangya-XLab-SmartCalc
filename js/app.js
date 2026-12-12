@@ -12,6 +12,44 @@ const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon',
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
 for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(()=>{const entry=window.XLAB_HOLE_DATA?.[c];if(!entry)return ' · ยังไม่มีตาราง Par';return ' · Par '+entry.par.filter(n=>[3,4,5].includes(n)).length+'/18 (Pangya เดิม)';})();$('#course').append(op);}
 const LIE_GROUND={fairway:100,rough95:95,rough90:90,bunker80:80};
+// Historical Backspin green examples (not a general green contour map).
+const GREEN_RESEARCH=[
+ {course:'Ice Spa',hole:2,aim:0,clubRange:250,spin:9,wind:1,label:'กรีนเรียบ / 0 ช่อง'},
+ {course:'Ice Spa',hole:6,aim:-0.7,clubRange:250,spin:9,wind:1,label:'ชดเชยซ้าย 0.7 ช่อง'},
+ {course:'Ice Spa',hole:10,aim:0.7,clubRange:250,spin:9,wind:1,label:'ชดเชยขวา 0.7 ช่อง'}
+];
+const GREEN_RESEARCH_URL='https://gameguidegameguide.blogspot.com/2013/09/pangya-backspin-guide.html';
+const ABBOT_URL='https://ayeven.wordpress.com/2013/10/16/guide-and-tips-on-abbot-mines/';
+const ABBOT_RESEARCH={
+ 'Abbot Mine:1':'ผู้เขียนระบุว่ากรีนลาดขวา และชดเชยต่างกันตามทิศลม / ธง 479–490y',
+ 'Abbot Mine:2':'ธง 248y กับ 245y มีความยากต่างกัน ค่าชดเชยขึ้นกับลม',
+ 'Abbot Mine:9':'ธง 499y ผู้เขียนพบกรีน 0 เมื่อมีลม 1m แต่ลมสูงขึ้นอาจเปลี่ยนค่า'
+};
+let selectedGreenExample=null;
+function renderGreenResearch(){
+ const course=form.elements.namedItem('course').value,hole=Number(form.elements.namedItem('hole').value);
+ const sample=GREEN_RESEARCH.find(v=>v.course===course&&v.hole===hole)||null;
+ const qualitative=ABBOT_RESEARCH[course+':'+hole];
+ selectedGreenExample=sample;
+ const info=$('#greenResearchInfo'),apply=$('#applyResearchedGreen'),source=$('#greenResearchSource');
+ source.hidden=!(sample||qualitative);
+ if(sample){
+  const matched=Number(form.elements.namedItem('maxrange').value)===sample.clubRange&&
+   Number(form.elements.namedItem('spin').value)===sample.spin&&
+   Number(form.elements.namedItem('wind').value)===sample.wind;
+  info.textContent='Ice Spa หลุม '+hole+' · '+sample.label+' · อ้างอิง 1W '+sample.clubRange+
+   'y, Spin '+sample.spin+', ลม '+sample.wind+'m. '+
+   (matched?'ค่าไม้/Spin/ลมตรงตัวอย่าง ต้องตรวจตำแหน่งธงด้วย':'ค่าปัจจุบันไม่ตรงกับตัวอย่าง ไม่คัดลอกชดเชยโดยอัตโนมัติ');
+  apply.hidden=!matched;
+  source.href=GREEN_RESEARCH_URL;
+ }else{
+  info.textContent=qualitative?'บันทึกผู้เล่น: '+qualitative+' (ไม่ใช่ตัวคูณใช้ได้ทุกช็อต)':
+   'ยังไม่พบข้อมูลลายกรีนที่ตรวจสอบได้สำหรับหลุมนี้ ให้ดูในเกมและกรอกค่าชดเชยเอง';
+  apply.hidden=true;
+  source.href=qualitative?ABBOT_URL:GREEN_RESEARCH_URL;
+ }
+}
+
 const defaultValues=Object.fromEntries(new FormData(form));
 const quickShotButtons=Array.from(document.querySelectorAll('[data-shot]'));
 const miniBar=$('#mobileResultBar');
@@ -70,7 +108,7 @@ function showValidation(name,message,{focus=false,level='error'}={}){
  if(focus){const el=fieldOf(name);const advanced=el?.closest('#advancedDetails');if(advanced)advanced.open=true;el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus({preventScroll:true});}
 }
 function checkInputs(){
- for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',0.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20]]){
+ for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',0.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20],['greenAimCorrection',-10,10]]){
   const el=fieldOf(name),raw=el?.value;
   if(raw==null||String(raw).trim()==='')return{name,message:'ต้องกรอกตัวเลข'};
   const n=Number(raw);
@@ -94,7 +132,8 @@ function input(){
  const raw=Object.fromEntries(new FormData(form));
  const i={club:raw.club,course:raw.course,shot:raw.shot};
  if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
- for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20]])i[name]=readNumber(raw,name,min,max);
+ for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20],['greenAimCorrection',-10,10]])i[name]=readNumber(raw,name,min,max);
+ i.greenAimCorrection=readNumber(raw,'greenAimCorrection',-10,10);
  i.greenSlope=['unknown','flat','toward','away','left','right','complex'].includes(raw.greenSlope)?raw.greenSlope:'unknown';
  i.greenSpeed=['unknown','slow','normal','fast'].includes(raw.greenSpeed)?raw.greenSpeed:'unknown';
  i.landingSurface=['unknown','green','fairway','rough','bunker'].includes(raw.landingSurface)?raw.landingSurface:'unknown';
@@ -211,7 +250,7 @@ function display(rows,attempted,i){
  // Acrisio's signed lateral result is the model compensation, not a validated Pangya HUD scale.
  if(r.shot==='BACKSPIN'){
   $('#aimResult').textContent='—';
-  $('#aimDirection').textContent='ยังไม่มีสูตร AIM ที่ตรวจสอบได้สำหรับ Backspin';
+  $('#aimDirection').textContent='ยังไม่มี AIM รวม · ค่ากรีน '+(i.greenAimCorrection>=0?'+':'')+fmt(i.greenAimCorrection,1)+' ช่องเท่านั้น';
   $('#pbResult').textContent='—';
   $('#squareResult').textContent='—';
   $('#aimDetail').hidden=true;
@@ -239,6 +278,8 @@ function display(rows,attempted,i){
   else if(i.landingSurface!=='green')
    powerHelpText.textContent+=' · ลูกไม่ได้ตกบนกรีน การหมุนกลับอาจต่างจากสูตรตั้งต้นมาก';
   else powerHelpText.textContent+=' · ต้องทดลองการหมุนกลับในเกมจริง';
+  powerHelpText.textContent+=' · ชดเชยเล็งตามกรีน '+(i.greenAimCorrection>=0?'+':'')+
+   fmt(i.greenAimCorrection,1)+' ช่อง (เฉพาะส่วนกรีน ไม่ใช่ AIM รวม)';
   powerHelpText.textContent+=' · Power ยังไม่ปรับตามลายกรีน เนื่องจากไม่มีค่าสอบเทียบที่เชื่อถือได้';
   powerHelp.hidden=false;
   return;
@@ -382,9 +423,19 @@ function initHoleList(){
  holeSelect.add(new Option('เลือกหลุม',''));
  for(let i=1;i<=18;i++)holeSelect.add(new Option('หลุม '+i,String(i)));
 }
+$('#applyResearchedGreen').addEventListener('click',()=>{
+ const sample=selectedGreenExample;
+ if(!sample)return;
+ if(Number(form.elements.namedItem('maxrange').value)!==sample.clubRange||
+    Number(form.elements.namedItem('spin').value)!==sample.spin||
+    Number(form.elements.namedItem('wind').value)!==sample.wind){renderGreenResearch();return;}
+ form.elements.namedItem('greenAimCorrection').value=String(sample.aim);
+ renderGreenResearch();remember();form.requestSubmit();
+});
 function renderHole({keepInputs=false}={}){
  const course=$('#course').value,hole=Number(holeSelect.value);
  const db=window.XLAB_HOLE_DATA?.[course],record=hole&&db?db.par[hole-1]:null;
+ renderGreenResearch();
  const confirmedPar=record===3||record===4||record===5;
  if(!keepInputs)parSelect.value=confirmedPar?String(record):'unknown';
  const par=Number(parSelect.value);
@@ -548,6 +599,7 @@ compass();
 $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').value=e.target.value;compass();remember();});
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
+for(const n of ['maxrange','wind','spin'])form.elements.namedItem(n).addEventListener('input',renderGreenResearch);
 form.addEventListener('input',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});
 form.addEventListener('change',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();});
 $('#reset').addEventListener('click',()=>{clearAllValidation();approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();syncLieVisual();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});

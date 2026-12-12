@@ -128,3 +128,10 @@ This version adds weather (clear/rain/snow), lie-ground presets (fairway/tee, li
 - Manual CALCULATE continues to work and cancels any pending auto calculation; successful/manual submits call `remember(false)` to prevent a submission loop.
 - An explicit Auto CAL checkbox disables/enables recalculation, with the preference persisted independently in localStorage. Reset restores defaults and queues a single auto calculation when enabled.
 - Physics, calibration and output formulas unchanged.
+
+
+## V5.4.3 — additional researched historic hole data
+- Sourced full 18-hole Par tables for 15 courses (270 Par entries) using Pangya Wiki course overview tables. Added Ice Spa, Lost Seaway, Eastern Valley, White Wiz, Ice Inferno; completed West Wiz, Blue Water and Abbot Mine. Existing approximate historical pin variants were retained.
+- Course selector now reports Par N/18 (Pangya เดิม); every sourced course has a direct Pangya Wiki overview link. The remaining selectable course names have no verified table imported and are still labeled as missing.
+- Verified sources: https://pangya.wiki/wiki/Ice_Spa ; https://pangya.wiki/wiki/Lost_Seaway ; https://pangya.wiki/wiki/Eastern_Valley ; https://pangya.wiki/wiki/White_Wiz ; https://pangya.wiki/wiki/Ice_Inferno ; https://pangya.wiki/wiki/West_Wiz ; https://pangya.wiki/wiki/Abbot_Mine ; https://pangya.wiki/wiki/Blue_Water .
+- Live XLab decimal distances/elevation and random live pin positions are **not** in the historic source; calculator continues to require manual verification. No invented measurements.

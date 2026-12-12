@@ -84,7 +84,7 @@ function display(rows,attempted,i){
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
-function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+(a-90)+'deg)';$('#angleSlider').value=Math.round(a);$('#windDialSpeed').textContent=String(form.elements.namedItem('wind').value||0)+'m';const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
+function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+a+'deg)';$('#angleSlider').value=Math.round(a);$('#windDialSpeed').textContent=String(form.elements.namedItem('wind').value||0)+'m';const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
 function initHoleList(){
  holeSelect.replaceChildren();

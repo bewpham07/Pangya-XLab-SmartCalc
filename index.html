@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.3.7</title><link rel="stylesheet" href="./css/style.css?v=5.3.7">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.7"></script>
-<script defer src="./js/hole-data.js?v=5.3.7"></script>
-<script defer src="./js/app.js?v=5.3.7"></script>
+<title>Pangya XLab SmartCalc V5.3.8</title><link rel="stylesheet" href="./css/style.css?v=5.3.8">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.8"></script>
+<script defer src="./js/hole-data.js?v=5.3.8"></script>
+<script defer src="./js/app.js?v=5.3.8"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.7 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.8 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par 3 บางสนามมีค่าธงจาก Pangya Wiki รุ่นเดิม ตรวจตัวเลขกับ XLab ทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
@@ -69,7 +69,7 @@
 </section></main>
 <aside class="results">
 <section class="panel resultPanel"><span class="eyebrow">02 / PHYSICS RESULT</span><h2>ผลแรงตี</h2><p id="status" class="status" role="status" aria-live="polite">กรอกข้อมูลแล้วกดคำนวณ</p><div id="powerHelp" class="powerHelp" hidden role="status"><strong id="powerHelpTitle"></strong><p id="powerHelpText"></p></div>
-<div class="metricGrid"><div class="metric"><span>POWER (โมเดล)</span><strong id="powerResult">—</strong><small>แรงตีจำลอง</small></div><div class="metric"><span>AIM · เล็งชดเชย</span><strong id="aimResult">—</strong><small id="aimDirection">ยังไม่มีผลการเล็ง</small></div></div><div id="aimDetail" class="aimDetail" hidden><div class="aimColumns"><div><span>ลาย PB จาก Acrisio</span><strong id="pbResult">—</strong></div><div><span>ประมาณจำนวนช่อง *</span><strong id="squareResult">—</strong></div></div><p id="aimCaution">* สูตรอ้างอิง Pangya แบบเก่า 1 PB ≈ 0.22 ช่อง เมื่อใช้การตั้งค่าหน้าจอและซูมแบบคลาสสิก ยังไม่สอบเทียบ XLab</p></div>
+<div class="metricGrid"><div class="metric"><span>POWER (โมเดล)</span><strong id="powerResult">—</strong><small>เปอร์เซ็นต์แรงตี</small><div class="powerYardRow"><span>ตำแหน่งเกจแรงตีโดยประมาณ</span><strong id="powerYardResult">—</strong><small id="powerYardBasis">เทียบกับระยะไม้ที่เลือก</small></div></div><div class="metric"><span>AIM · เล็งชดเชย</span><strong id="aimResult">—</strong><small id="aimDirection">ยังไม่มีผลการเล็ง</small></div></div><div id="aimDetail" class="aimDetail" hidden><div class="aimColumns"><div><span>ลาย PB จาก Acrisio</span><strong id="pbResult">—</strong></div><div><span>ประมาณจำนวนช่อง *</span><strong id="squareResult">—</strong></div></div><p id="aimCaution">* สูตรอ้างอิง Pangya แบบเก่า 1 PB ≈ 0.22 ช่อง เมื่อใช้การตั้งค่าหน้าจอและซูมแบบคลาสสิก ยังไม่สอบเทียบ XLab</p></div>
 <div class="best"><span class="eyebrow">ผลการตีที่เลือก</span><strong id="bestShot">—</strong><span id="shotDetail">เลือกไม้และท่าตีที่ต้องการก่อนกดคำนวณ</span></div>
 <div class="note">คืนการแสดง PB และจำนวนช่องให้แล้วเพื่อใช้ประเมินไลน์ แต่ค่าเหล่านี้เป็นผลจำลองจาก Acrisio + สูตรนับช่อง Pangya แบบเก่า ไม่ใช่ค่าเล็งที่ยืนยันสำหรับ XLab; ความละเอียดจอและการซูมอาจทำให้จำนวนช่องต่างกัน</div>
 </section>

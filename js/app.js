@@ -95,6 +95,9 @@ function input(){
  const i={club:raw.club,course:raw.course,shot:raw.shot};
  if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20]])i[name]=readNumber(raw,name,min,max);
+ i.greenSlope=['unknown','flat','toward','away','left','right','complex'].includes(raw.greenSlope)?raw.greenSlope:'unknown';
+ i.greenSpeed=['unknown','slow','normal','fast'].includes(raw.greenSpeed)?raw.greenSpeed:'unknown';
+ i.landingSurface=['unknown','green','fairway','rough','bunker'].includes(raw.landingSurface)?raw.landingSurface:'unknown';
  i.weather=['clear','rain','snow'].includes(raw.weather)?raw.weather:'clear';
  i.lie=Object.hasOwn(LIE_GROUND,raw.lie)?raw.lie:'custom';
  i.adjustedDistance=i.distance+i.weatherAdjust;
@@ -160,6 +163,7 @@ function estimateBackspin(i){
  };
  const withWind=at(i.wind),still=at(0);
  const windYards=withWind!==null&&still!==null?(withWind-still)*nominal:0;
+ // Green contours affect backroll, but there is no validated numerical correction; do not invent one.
  const targetYards=i.adjustedDistance+extra+i.height*1.094+windYards;
  const percent=targetYards/nominal*100*(100/i.ground);
  if(!Number.isFinite(percent)||percent<=0||percent>100)return null;
@@ -171,7 +175,7 @@ function candidates(i){return [i.club];}
 function rank(results,i){
  // Prefer normal-strength controllable shots (60-100%) and a smaller simulated deviation;
  // do NOT claim these scores represent an actual probability of hole-in-one.
- const score=r=>(r.power>100?1000+(r.power-100)*100:Math.abs(r.power-85))+Math.abs(r.aim)*.12+(r.shot==='DUNK'?0:2)+(r.ps?1:0);
+ const score=r=>(r.power>100?1000+(r.power-100)*100:Math.abs(r.power-85))+Math.abs(r.aim??0)*.12+(r.shot==='DUNK'?0:2)+(r.ps?1:0);
  return results.sort((a,b)=>score(a)-score(b)||a.power-b.power);
 }
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
@@ -221,6 +225,21 @@ function display(rows,attempted,i){
   powerHelpText.textContent='ระยะชดเชยสำหรับประเมิน Power '+fmt(r.targetYards,1)+
    ' yd (ไม่ใช่จุดตกจริง; รวมความสูงและลมจากสูตรอ้างอิง) · ยังไม่ได้จำลองการกระดอน/ย้อนกลับหลังตกพื้น '+
    'ควรทดลองกับพื้นหลังหลุมที่ปลอดภัย และปรับค่าจากการตีจริง';
+  const slopeNames={unknown:'ยังไม่ทราบ',flat:'เรียบ',toward:'เข้าหาหลุม',away:'ออกจากหลุม',left:'ไหลซ้าย',right:'ไหลขวา',complex:'หลายทิศ'};
+  const speedNames={unknown:'ยังไม่ทราบ',slow:'ช้า',normal:'ปานกลาง',fast:'เร็ว'};
+  const surfaceNames={unknown:'ยังไม่ทราบ',green:'กรีน',fairway:'แฟร์เวย์',rough:'รัฟ',bunker:'บังเกอร์'};
+  powerHelpText.textContent+=' · ลายกรีน: '+slopeNames[i.greenSlope]+
+   ' · กรีน: '+speedNames[i.greenSpeed]+' · จุดตก: '+surfaceNames[i.landingSurface];
+  if([i.greenSlope,i.greenSpeed,i.landingSurface].includes('unknown'))
+   powerHelpText.textContent+=' · ข้อมูลกรีนยังไม่ครบ: ไม่สามารถประเมินการหมุนกลับถึงหลุมได้';
+  else if(i.greenSlope==='away'||i.greenSlope==='complex')
+   powerHelpText.textContent+=' · กรีนอาจทำให้ลูกไหลออกจากหลุมหรือเปลี่ยนทิศ';
+  else if(i.greenSlope==='left'||i.greenSlope==='right')
+   powerHelpText.textContent+=' · กรีนอาจทำให้ลูกไหลด้านข้าง';
+  else if(i.landingSurface!=='green')
+   powerHelpText.textContent+=' · ลูกไม่ได้ตกบนกรีน การหมุนกลับอาจต่างจากสูตรตั้งต้นมาก';
+  else powerHelpText.textContent+=' · ต้องทดลองการหมุนกลับในเกมจริง';
+  powerHelpText.textContent+=' · Power ยังไม่ปรับตามลายกรีน เนื่องจากไม่มีค่าสอบเทียบที่เชื่อถือได้';
   powerHelp.hidden=false;
   return;
  }
@@ -265,6 +284,7 @@ function showBackspinAlternative(i){
  backspinOfferTitle.textContent='ทางเลือกไม่ใช้เกจ: Backspin 0PS';
  backspinOfferText.textContent='สูตรผู้เล่นเดิมประเมิน Power ~'+fmt(trial.power)+
   '% · Spin แนะนำเริ่ม 9 · ลูกควรตกเลยหลุมแล้วหมุนกลับ แต่ยังไม่มีสูตรยืนยันระยะกระดอนและย้อนกลับ';
+ backspinOfferText.textContent+=' · โปรดตรวจลายกรีน จุดตก และความเร็วของกรีนก่อนเลือก';
  backspinOffer.hidden=false;
 }
 const tryOnePS=$('#tryOnePS');

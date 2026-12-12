@@ -192,3 +192,5 @@ Removed mentions of XLab from on-screen branding, page title, warnings and resul
 - Uses historical player guide modifier for 1W +18y (2W +17, 3W +16, irons +14-15) plus indicated elevation, wind correction approximated by Acrisio, ground power percentage and a nominal club gauge percentage. The resulting value is *an empirical starting-point power estimate*, not an Acrisio-simulated landing/backward-roll trajectory.
 - Does not present unverified AIM/PB or claim the ball returns to the hole. Players should refine with shot observations and safe landing ground beyond the pin. Original Dunk, special shots and vendor physics unchanged.
 - Research: https://gameguidegameguide.blogspot.com/2013/09/pangya-backspin-guide.html ; https://pangyaxo.blogspot.com/ ; https://strategywiki.org/wiki/PangYa/Special_Shots ; https://pangyaxlab.com/guide/en/ .
+
+Note: the reported backspin adjusted yard value is a power-equivalent calculation input and **must not** be described as a measured or predicted landing point.

@@ -184,10 +184,10 @@ function display(rows,attempted,i){
  const conditionResult=$('#conditionResult');
  conditionResult.textContent='อากาศ '+({clear:'ปกติ',rain:'ฝน',snow:'หิมะ'}[i.weather])+' · '+fmt(i.ground,1)+'% Ground'+(i.lie==='custom'?' (กรอกเอง)':' (ตัวอย่าง)')+' · Slope '+fmt(i.slope,1)+' · ชดเชยอากาศ '+(i.weatherAdjust>=0?'+':'')+fmt(i.weatherAdjust,1)+' yd';
  conditionResult.hidden=false;
- $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ยังไม่ได้สอบเทียบกับ XLab');
+ $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ยังไม่ได้สอบเทียบกับเกมจริง');
  if(r.shot==='DUNK'){
    powerHelpTitle.textContent='Dunk: ต้องสอบเทียบไลน์เล็ง';
-   powerHelpText.textContent='ระยะ '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · เบี่ยงในโมเดล '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง · ลาย PB และช่องเป็นค่าประมาณของระบบเก่า ต้องตรวจทิศและจำนวนช่องใน XLab ก่อน';
+   powerHelpText.textContent='ระยะ '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · เบี่ยงในโมเดล '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง · ลาย PB และช่องเป็นค่าประมาณของระบบเก่า ต้องตรวจทิศและจำนวนช่องกับเกมจริงก่อน';
    powerHelp.hidden=false;
  }
 }
@@ -255,9 +255,9 @@ function renderHole({keepInputs=false}={}){
  if(!confirmedPar){
   holeMessage.textContent='หลุม '+hole+' · ยังไม่มีข้อมูล Par ที่ตรวจสอบได้ในฐานข้อมูลสำหรับสนามนี้ กรุณากรอกระยะ/ความสูงจากเกม';
  }else if(record===3){
-  holeMessage.textContent='หลุม '+hole+' · Par 3 (Pangya เดิม)'+(pins?.length?' · ระยะธงอ้างอิง '+pins.length+' ค่า (ไม่ใช่ XLab สด)':' · ยังไม่มีระยะธงอ้างอิง กรุณากรอกเอง');
+  holeMessage.textContent='หลุม '+hole+' · Par 3 (Pangya เดิม)'+(pins?.length?' · ระยะธงอ้างอิง '+pins.length+' ค่า (ข้อมูลอ้างอิงรุ่นเดิม)':' · ยังไม่มีระยะธงอ้างอิง กรุณากรอกเอง');
  }else{
-  holeMessage.textContent='หลุม '+hole+' · Par '+record+' (Pangya เดิม) · กรอกระยะและความสูงจาก XLab จริง';
+  holeMessage.textContent='หลุม '+hole+' · Par '+record+' (Pangya เดิม) · กรอกระยะและความสูงตามที่เห็นในเกมจริง';
  }
 }
 function applyPin(){
@@ -348,7 +348,7 @@ lieVisualButtons.forEach(btn=>btn.addEventListener('click',()=>{
 }));
 
 function renderConditionsHint(){
- $('#conditionsHint').textContent=(weatherSelect.value==='clear'?'อากาศปกติ ไม่เพิ่มระยะโดยค่าเริ่มต้น':'ฝน/หิมะ: เพิ่มระยะอ้างอิง ~2 yd ตามคู่มือ Pangya รุ่นเก่า (แก้ค่าได้); ไม่ใช่ค่ารับรองของ XLab')+
+ $('#conditionsHint').textContent=(weatherSelect.value==='clear'?'อากาศปกติ ไม่เพิ่มระยะโดยค่าเริ่มต้น':'ฝน/หิมะ: เพิ่มระยะอ้างอิง ~2 yd ตามคู่มือ Pangya รุ่นเก่า (แก้ค่าได้); เป็นเพียงค่าอ้างอิงที่ยังไม่ยืนยัน')+
   ' · Ground '+groundInput.value+'% ส่งเข้า Engine; Slope '+slopeInput.value+' ส่งเป็นค่าเอียง ไม่ใช่จำนวนช่องเล็ง';
 }
 weatherSelect.addEventListener('change',()=>{
@@ -434,7 +434,7 @@ form.addEventListener('submit',e=>{
   rank(result,i);display(result,attempted,i);
 
   const more=' · ไม้ '+label(i.club);
-  status(result.length?'ผลจำลอง '+i.shot+more+' — ยังไม่ยืนยันการตีลงหลุมใน XLab':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
+  status(result.length?'ผลจำลอง '+i.shot+more+' — ยังไม่ยืนยันว่าตีลงหลุมได้จริง':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
   if(!result.length){
     let diagnostic=null;
     try{

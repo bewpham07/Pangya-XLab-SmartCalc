@@ -1,4 +1,4 @@
-/* V5.1: Browser-only multi-club search; Acrisio vendor source unchanged.
+/* V5.3: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -10,9 +10,9 @@ const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA'];
 // Course names grounded in Pangya XLab official course gallery; no invented per-hole yardages.
 const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon','Blue Water','Sepia Wind','Wind Hill','Wiz Wiz','West Wiz','Blue Moon','Silvia Cannon','Ice Cannon','White Wiz','Shining Sand','Pink Wind','Deep Inferno','Ice Spa','Lost Seaway','Eastern Valley','Ice Inferno','Wiz City','Abbot Mine','Mystic Ruins','Grand Zodiac'];
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
-for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c;$('#course').append(op);}
+for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(window.XLAB_HOLE_DATA?.[c]?' · มีข้อมูลหลุม':' · รอข้อมูล');$('#course').append(op);}
 const defaultValues=Object.fromEntries(new FormData(form));
-const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage');
+const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage'),holeSource=$('#holeSource');
 const finite=Number.isFinite;
 function readNumber(raw,key,min,max) {
  if(raw[key]===''||raw[key]==null)throw Error('กรุณาระบุ '+key);
@@ -22,7 +22,7 @@ function readNumber(raw,key,min,max) {
 }
 function input(){
  const raw=Object.fromEntries(new FormData(form));
- const i={club:raw.club,mode:raw.mode,course:raw.course,shot:raw.shot};
+ const i={club:raw.club,course:raw.course,shot:raw.shot};
  if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60]])i[name]=readNumber(raw,name,min,max);
  i.powershot=raw.powershot==='auto'?'auto':Number(raw.powershot);
@@ -59,12 +59,7 @@ function simulate(i,club,shot,ps){
  if(i.distance > range*(shot==='DUNK'?1.15:1.30))return null;
  return {club,shot,ps,power:percentage,aim:lateral,pb,range,nominal:range*found.power};
 }
-function candidates(i){
- if(i.mode==='selected')return [i.club];
- // Putters are a different rolling/putting model and are not used in the 4 flight-shot solver.
- // Keep them in manual selection and disclose the exclusion in UI/status.
- return CLUBS.filter(([key])=>!key.startsWith('PT')).map(x=>x[0]);
-}
+function candidates(i){return [i.club];}
 function rank(results,i){
  // Prefer normal-strength controllable shots (60-100%) and a smaller simulated deviation;
  // do NOT claim these scores represent an actual probability of hole-in-one.
@@ -89,7 +84,7 @@ function display(rows,attempted,i){
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
-function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+(a-90)+'deg)';$('#angleSlider').value=Math.round(a);const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
+function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+(a-90)+'deg)';$('#angleSlider').value=Math.round(a);$('#windDialSpeed').textContent=String(form.elements.namedItem('wind').value||0)+'m';const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
 function initHoleList(){
  holeSelect.replaceChildren();
@@ -102,6 +97,8 @@ function renderHole({keepInputs=false}={}){
  const confirmedPar=record===3||record===4||record===5;
  if(!keepInputs)parSelect.value=confirmedPar?String(record):'unknown';
  const par=Number(parSelect.value);
+ holeSource.hidden=!db?.source;
+ if(db?.source)holeSource.href=db.source;
  const pins=par===3&&record===3?db?.pins?.[hole]:null;
  pinSelect.replaceChildren();pinSelect.add(new Option('ไม่ใช้ค่าจากฐานข้อมูล',''));
  pinGroup.hidden=!pins?.length;
@@ -110,9 +107,9 @@ function renderHole({keepInputs=false}={}){
  }
  if(!hole){holeMessage.textContent='เลือกหลุม 1–18 เพื่อดู Par และตัวเลือกข้อมูลธง';return;}
  if(!confirmedPar){
-  holeMessage.textContent='หลุม '+hole+' · ยังไม่มีข้อมูล Par ที่ยืนยันสำหรับสนามนี้ กรุณาเลือก Par และกรอกระยะ/ความสูงจากเกม';
+  holeMessage.textContent='หลุม '+hole+' · ยังไม่มีข้อมูล Par ที่ตรวจสอบได้ในฐานข้อมูลสำหรับสนามนี้ กรุณากรอกระยะ/ความสูงจากเกม';
  }else if(record===3){
-  holeMessage.textContent='หลุม '+hole+' · Par 3'+(pins?.length?' · มีตัวเลือกธงอ้างอิง '+pins.length+' ตำแหน่ง':' · ยังไม่มีระยะธงที่ยืนยัน กรุณากรอกเอง');
+  holeMessage.textContent='หลุม '+hole+' · Par 3'+(pins?.length?' · มีตำแหน่งธงจาก Pangya Wiki '+pins.length+' ค่า':' · ไม่มีระยะธงที่ตรวจสอบได้ กรุณากรอกเอง');
  }else{
   holeMessage.textContent='หลุม '+hole+' · Par '+record+' · ไม่เติมระยะอัตโนมัติ ให้กรอกระยะที่เหลือและความสูงจากเกมเอง';
  }
@@ -174,7 +171,7 @@ compass();
 $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').value=e.target.value;compass();remember();});
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
-form.addEventListener('input',remember);form.addEventListener('change',remember);
+form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
 $('#reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
@@ -193,7 +190,7 @@ form.addEventListener('submit',e=>{
    }
   }
   rank(result,i);display(result,attempted,i);
-  const more=i.mode==='all'?' · ค้นหา '+clubs.length+' ไม้':'';
+  const more=' · ไม้ '+label(i.club);
   status(result.length?'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)':'ไม่พบคำตอบสำหรับ '+i.shot+more+' · ลองเปลี่ยนระยะ ไม้ หรือ Power Shot');
   remember();
  }catch(err){display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}

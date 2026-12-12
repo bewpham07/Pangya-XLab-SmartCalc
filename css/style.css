@@ -227,3 +227,34 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 #advancedDetails .weatherGrid{grid-template-columns:1fr}
 @media(max-width:700px){.lieValueGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lieValueGrid label:first-child{grid-column:1/-1}}
 @media(max-width:420px){.lieControlsTitle{flex-direction:column;gap:3px}.lieValueGrid{gap:8px}}
+
+/* V5.4.9 — single-category workflow for all inputs. */
+#form{display:flex;flex-direction:column}
+.calcCategory{display:block;min-width:0;background:#101d2a;border:1px solid #2b4a5b;border-radius:13px;padding:14px;margin-bottom:12px}
+.calcCategoryHeader{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.categoryNumber{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:10px;background:#10544f;color:#a9ffee;font-size:.82rem;font-weight:850}
+.calcCategoryHeader>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.calcCategoryHeader strong{font-size:.97rem;color:#e4faf5}
+.calcCategoryHeader small{font-size:.73rem;color:#a4bfce;line-height:1.4}
+.shotCategory{order:1}
+.distanceCategory{order:2}
+.windCategory{order:3}
+.lieCategory{order:4}
+.weatherCategory{order:5}
+.courseCategory{order:6}
+#form>.formHelp{order:7}
+#form>#calculate{order:8}
+#form>.calcHint{order:9}
+.shotCategory #shotSection,.shotCategory .extraInputs,.windCategory #windSection,.courseCategory #courseSection,.courseCategory .holePanel{margin:0}
+.shotCategory #shotSection{background:transparent;border:0;padding:0}
+.shotCategory .extraInputs{margin:13px 0 0}
+.shotCategory .spinCurveGrid{margin-top:14px}
+.shotCategory .spinCurveGrid label{display:flex;flex-direction:column;gap:6px;font-size:.81rem;color:#b4c6d8;font-weight:650}
+.distanceCategory #essentialFields{padding:0}
+.windCategory #windSection{background:#0c1927;padding:12px;grid-template-columns:190px minmax(0,1fr)}
+.lieCategory #lieVisualPanel{margin:0;border:0;padding:0;background:transparent}
+.weatherCategory #advancedDetails{margin:0}
+.weatherCategory .advancedDetails summary{background:#102938}
+.courseCategory #courseSection{padding:0}
+.courseCategory .holePanel{margin-top:12px}
+@media(max-width:540px){.calcCategory{padding:12px}.windCategory #windSection{grid-template-columns:1fr}.shotCategory .extraInputs{grid-template-columns:1fr}.calcCategoryHeader small{font-size:.68rem}}

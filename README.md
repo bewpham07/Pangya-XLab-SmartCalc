@@ -58,3 +58,7 @@ This independent tool is not affiliated with the Pangya XLab operator.
 
 ## Known data coverage (Dec 2026)
 Data comes from historical Pangya Wiki course pages, not Pangya XLab's runtime. Only 10 of the 22+ named courses have any entered hole-level data and some have partial coverage; it would be misleading to claim complete all-course/all-pin data. Unknown elevation is `null` (never assumed to be zero). Sources per course are listed in `js/hole-data.js`.
+
+
+## V5.3.3: power-shot diagnostic
+If the selected configuration produces no valid shot because the model requires over 100% power, the page now reports the estimated required power and checks other PS options (1PS +10y, item +15y, 2PS +20y). An explicit button switches to the first feasible alternative; selection never silently changes. Verified with input 1W normal 280y, DUNK, 259y distance, elevation −19.48m, 6m wind at 257°, ground 100%, spin 7, curve 0: model normal power 100.49%, 1PS power 98.01%. These values are *model outputs* and not XLab field-tested.

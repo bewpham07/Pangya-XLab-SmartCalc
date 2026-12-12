@@ -192,7 +192,59 @@ function display(rows,attempted,i){
  }
 }
 const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
-function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';if(useGame280)useGame280.hidden=true;}
+function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';if(useGame280)useGame280.hidden=true;dunkRangeHint.hidden=true;tryOnePS.hidden=true;}
+const dunkRangeHint=$('#dunkRangeHint');
+const tryOnePS=$('#tryOnePS');
+tryOnePS.addEventListener('click',()=>{
+ form.elements.namedItem('powershot').value='1';
+ tryOnePS.hidden=true;
+ remember();
+ form.requestSubmit();
+});
+function estimateMaxDunkDistance(i){
+ if(i.shot!=='DUNK')return null;
+ const p=player(i),info=CLUB_INFO[i.club];
+ if(!info||info.type===CLUB_TYPE.PT)return null;
+ const at=distance=>{
+  if(distance<=0)return null;
+  const r=find_power(p,info,SHOT_TYPE.DUNK,i.powershot,distance,i.height,i.wind,
+   (360-i.angle)%360,i.ground,i.spin,i.curve,i.slope);
+  return r&&Number.isFinite(r.power)&&r.power>0?r.power:null;
+ };
+ let hi=i.adjustedDistance;
+ if(at(hi)===null)return null;
+ let lo=Math.max(1,hi-20),pLo=at(lo),count=0;
+ while((pLo===null||pLo>1)&&lo>1&&count++<6){
+  hi=lo;lo=Math.max(1,lo-20);pLo=at(lo);
+ }
+ if(pLo===null||pLo>1)return null;
+ for(let n=0;n<8;n++){
+  const mid=(lo+hi)/2,percent=at(mid);
+  if(percent===null)return null;
+  if(percent>1)hi=mid;else lo=mid;
+ }
+ return {distance:lo,shortfall:Math.max(0,i.adjustedDistance-lo)};
+}
+function renderDunkRange(i,diagnostic){
+ dunkRangeHint.hidden=true;tryOnePS.hidden=true;
+ if(i.shot!=='DUNK'||!diagnostic||diagnostic.power<=1||diagnostic.power>1.3)return;
+ const est=estimateMaxDunkDistance(i);
+ if(est){
+  dunkRangeHint.textContent='Dunk '+['ไม่ใช้ PS','1PS','2PS','Item+15y'][i.powershot]+
+   ' ที่แรง 100%: ระยะผ่านระดับความสูงหลุมประมาณ '+fmt(est.distance,1)+
+   ' yd · ยังขาด '+fmt(est.shortfall,1)+
+   ' yd (ตามโมเดล) · 1W '+fmt(i.maxrange,0)+
+   'y เป็นระยะอ้างอิงไม้ ไม่ใช่ระยะบินลงหลุมโดยตรง';
+  dunkRangeHint.hidden=false;
+ }
+ if(i.powershot!==0)return;
+ let alt=null;
+ try{alt=simulate({...i,powershot:1},i.club,'DUNK',1);}catch{}
+ if(alt){
+  tryOnePS.textContent='ลอง Dunk 1PS (+10y) · โมเดล '+fmt(alt.power)+'%';
+  tryOnePS.hidden=false;
+ }
+}
 const useGame280=$('#useGame280');
 useGame280.addEventListener('click',()=>{
  form.elements.namedItem('maxrange').value='280';
@@ -454,9 +506,7 @@ form.addEventListener('submit',e=>{
       powerHelpText.textContent+=' · ภาพเกมที่คุณส่งมาระบุ 1W 280y แต่เว็บยังเป็น 230y';
       useGame280.hidden=false;
     }
-    if(i.club==='_1W' && diagnostic?.power>1 && diagnostic?.power<=1.3){
-      markField('maxrange','โมเดลต้องใช้ '+fmt(diagnostic.power*100)+'% เกิน 100% — ตรวจระยะ 1W กับเกม (อาจเป็นข้อจำกัดช็อต ไม่ใช่ข้อมูลผิดเสมอ)','warning');
-    }
+    renderDunkRange(i,diagnostic);
   }
   remember(false);
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);if(approximatePinUnconfirmed)pinAccuracyWarning.hidden=false;}

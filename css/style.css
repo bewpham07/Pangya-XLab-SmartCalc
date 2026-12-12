@@ -56,3 +56,11 @@
 .windDial .dialCaption strong{font-size:1.9rem;color:#68d5ff}
 .windDial .dialCaption span{font-size:.85rem;color:#bbd0dd}
 @media(max-width:540px){.windRow{grid-template-columns:1fr}.dialFace{width:190px;height:190px}.dialFace .gameArrow{width:96px;height:96px}}
+
+/* V5.3.3: actionable power-shot diagnostic instead of an empty result. */
+.powerHelp{border:1px solid #ad7c38;background:#282218;border-radius:12px;padding:14px;margin:8px 0 18px;color:#ffdfa2;line-height:1.55}
+.powerHelp[hidden],.powerHelpButton[hidden]{display:none}
+.powerHelp strong{display:block;font-size:.9rem;color:#ffe6b2}
+.powerHelp p{font-size:.81rem;margin:8px 0 12px;color:#f1d8aa}
+.powerHelpButton{width:100%;background:#167f79;border:1px solid #38b4a7;border-radius:9px;padding:11px 12px;color:#fff;font-weight:750}
+.powerHelpButton:hover{background:#1a9990}

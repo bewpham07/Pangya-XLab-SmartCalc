@@ -173,3 +173,10 @@ The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -
 
 ## V5.4.11 — neutral user-facing wording
 Removed mentions of XLab from on-screen branding, page title, warnings and result messages. Application logic, original course-data property names, saved-input keys, physics and shot behaviors are unchanged. GitHub repository URL remains the same.
+
+
+## V5.5.0 — Dunk distance physics diagnostics
+- Historical Dunk guides and the preserved Acrisio solver distinguish the nominal 1W range from airborne crossing at the pin height. No unverified formula is substituted.
+- Adds an inverted numerical solver to estimate 100% Dunk crossing distance with the current elevation, wind, spin and ground; shows shortfall instead of only failing. When available, offers an explicit one-click 1PS alternative without automatically changing PS.
+- Keeps correctly entered 1W yardage from receiving amber warning merely because the modeled Dunk is over 100%. The original physics implementation remains unchanged.
+- Sources: https://pangyaxo.blogspot.com/ and https://github.com/yongxb/pangya-calculator .

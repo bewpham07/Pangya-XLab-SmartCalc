@@ -200,3 +200,9 @@ Note: the reported backspin adjusted yard value is a power-equivalent calculatio
 - Added separate green direction, green speed, and intended landing-surface inputs within the course/hole group. They are distinct from stance Slope / Ground%.
 - Backspin output reads these inputs and warns of missing information, lateral or outward slope, complex contours, or non-green landing areas.
 - These qualitative descriptions do not numerically modify estimated power because the current model lacks validated contour-to-roll-back measurements. Backspin remains an experimental starting power estimate, not a chip-in prediction.
+
+
+## V5.6.2 — researched green adjustment reference
+- From https://gameguidegameguide.blogspot.com/2013/09/pangya-backspin-guide.html: historical Ice Spa hole 2: 0 tile, hole 6: -0.7 tile (left), hole 10: +0.7 tile (right). Conditions 1W 250 yd, Spin 9, wind 1m; not global hole constants. The sample can only be copied after matching these key inputs, and still needs matching pin and approach.
+- Qualitative Abbot Mine holes 1, 2, 9 observations from https://ayeven.wordpress.com/2013/10/16/guide-and-tips-on-abbot-mines/ ; no made-up default adjustment.
+- Editable green-only tile AIM correction. Backspin displays that as a separate component while keeping total AIM unspecified; does not adjust Power or back-roll because validated landing physics is unavailable.

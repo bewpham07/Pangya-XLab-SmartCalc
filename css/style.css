@@ -294,3 +294,7 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .greenResearch label{font-size:.76rem;display:block;margin-top:7px}
 #greenAimCorrection{max-width:170px}
 .greenResearchHint{display:block;margin-top:8px;color:#98b9c0;font-size:.71rem;line-height:1.55}
+
+/* V5.6.3: temporarily disable Backspin and green research controls. */
+.shotButtons{grid-template-columns:repeat(4,minmax(0,1fr))}
+#greenPanel,#backspinOffer{display:none!important}

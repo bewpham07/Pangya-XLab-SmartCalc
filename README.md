@@ -139,3 +139,7 @@ This version adds weather (clear/rain/snow), lie-ground presets (fairway/tee, li
 
 ## V5.4.4 — wind dial visual refresh
 Rebuilt wind dial SVG to match the user-provided reference: silver metal circular rim, olive-gold surround, dark center, four bolts, bold asymmetric blue arrow and white wind-speed text with black outline. Existing pointer rotation/angle computation and Auto CAL remain unchanged.
+
+
+## V5.4.5 — fix unavailable DUNK caused by mismatched 1W range
+The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -19.21m, wind 6 at 18 degrees, ground 100%, spin 7, original Acrisio computes about 106.68% at 230y (unplayable) and 89.93% at 280y (playable model output). This is an **input mismatch**, not evidence of a broken Dunk engine. For this specific 230y / DUNK failure, an optional button applies the 280y value grounded in the submitted screenshot. The calculator never changes 1W without clicking. General failures show a diagnostic over-100% estimate when available. Formula and XLab calibration remain unchanged.

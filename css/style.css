@@ -85,3 +85,9 @@
 .aimColumns strong{color:#f7d38a;font-size:1.35rem;font-variant-numeric:tabular-nums}
 .aimDetail p{margin:11px 0 0;font-size:.73rem;line-height:1.6;color:#a3b9ca}
 @media(max-width:480px){.aimColumns strong{font-size:1.1rem}.metricGrid .metric strong{font-size:1.4rem}}
+
+/* V5.3.8: show nominal meter yardage alongside power percentage */
+.powerYardRow{border-top:1px solid #2e5060;margin-top:10px;padding-top:11px;display:flex;flex-direction:column;gap:5px}
+.powerYardRow span{font-size:.73rem;color:#adc7d7}
+.powerYardRow strong{color:#fbd27e!important;font-size:1.5rem!important;line-height:1.2}
+.powerYardRow small{color:#8fabbc;font-size:.7rem}

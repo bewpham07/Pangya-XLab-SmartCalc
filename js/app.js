@@ -1,4 +1,4 @@
-/* V5.3.5: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.3.6: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -12,7 +12,8 @@ const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon',
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
 for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(window.XLAB_HOLE_DATA?.[c]?' · มีข้อมูลหลุม':' · รอข้อมูล');$('#course').append(op);}
 const defaultValues=Object.fromEntries(new FormData(form));
-const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage'),holeSource=$('#holeSource');
+const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage'),holeSource=$('#holeSource'),pinAccuracyWarning=$('#pinAccuracyWarning');
+let approximatePinUnconfirmed=false;
 const finite=Number.isFinite;
 function readNumber(raw,key,min,max) {
  if(raw[key]===''||raw[key]==null)throw Error('กรุณาระบุ '+key);
@@ -29,6 +30,7 @@ function input(){
  if(!CLUBS.some(x=>x[0]===i.club))throw Error('ไม้ที่เลือกไม่ถูกต้อง');
  i.powerSlot=15+(i.maxrange-230-i.bonus)/2;
  if(i.powerSlot<0||i.powerSlot>100)throw Error('ระยะ 1W และโบนัสไม่สัมพันธ์กับ Power Slot ของ Acrisio');
+ if(i.shot==='DUNK'&&approximatePinUnconfirmed)throw Error('ระยะธงนี้มาจาก Pangya Wiki และอาจปัดเป็นหลาเต็ม กรุณากรอกระยะจากเกมจริง (เช่น 224.42y) ก่อนคำนวณ Dunk');
  return i;
 }
 function player(i){return {pwr:i.powerSlot, options:{auxpart:i.bonus,mascot:0,card:0,ps_auxpart:0,ps_mascot:0,ps_card:0,total(ps){return this.auxpart+this.mascot+this.card+(ps?this.ps_auxpart+this.ps_mascot+this.ps_card:0)}}};}
@@ -80,7 +82,12 @@ function display(rows,attempted,i){
  $('#powerResult').textContent=fmt(r.power)+'%';
  $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
- $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · Dunk ต้องสอบเทียบการตกเข้าหลุมจริง':' · สูตรยังไม่สอบเทียบกับ XLab');
+ $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ค่าแรงสำหรับทดลองเท่านั้น · ยังไม่ได้ชดเชยไลน์เล็งจริง':' · ยังไม่ได้สอบเทียบกับ XLab');
+ if(r.shot==='DUNK'){
+   powerHelpTitle.textContent='Dunk: แรงตีไม่ใช่สูตรลงหลุม';
+   powerHelpText.textContent='ระยะจริง '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · โมเดลคาดการเบี่ยงด้านข้างราว '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง (ไม่ใช่ค่า PB/ไลน์ที่สอบเทียบแล้ว) ต้องชดเชยลมและตีให้ติด PANGYA ก่อน ลูกอาจพลาดหลุมหรือหล่นน้ำได้';
+   powerHelp.hidden=false;
+ }
 }
 const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
 function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';}
@@ -128,12 +135,15 @@ function applyPin(){
  if(!pins||!Number.isInteger(Number(index))||!pins[Number(index)])return;
  const [distance,height]=pins[Number(index)];
  form.elements.namedItem('distance').value=String(distance);
+ approximatePinUnconfirmed=true;
+ pinAccuracyWarning.hidden=false;
  if(height!==null)form.elements.namedItem('height').value=String(height);
  else form.elements.namedItem('height').value='';
- holeMessage.textContent='โหลดระยะจากข้อมูลอ้างอิงแล้ว กรุณาตรวจเลขทศนิยมระยะและความสูงในเกม XLab ก่อนคำนวณ';
+ holeMessage.textContent='โหลดระยะธงอ้างอิงแล้ว ไม่ใช่ระยะทศนิยมจริง: โปรดแก้ระยะจากหน้าจอเกมก่อนใช้กับ Dunk';
  remember();
 }
 function changedHole(){
+ approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;
  // Clear stale input from previous hole, especially for Par 4/5.
  form.elements.namedItem('distance').value='';
  form.elements.namedItem('height').value='';
@@ -147,6 +157,7 @@ $('#course').addEventListener('change',changedHole);
 holeSelect.addEventListener('change',changedHole);
 parSelect.addEventListener('change',()=>{renderHole({keepInputs:true});remember();});
 pinSelect.addEventListener('change',applyPin);
+form.elements.namedItem('distance').addEventListener('input',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;});
 const windDial=$('#windDial');
 function setAngle(next){
  const n=((Math.round(next)%360)+360)%360;
@@ -179,7 +190,7 @@ $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{
@@ -213,6 +224,6 @@ form.addEventListener('submit',e=>{
     showShotLimit('โมเดลยังหาคำตอบที่ใช้ได้ในช่วงแรง 0–100% ไม่ได้ โปรดตรวจระยะหลุม ความสูง ทิศลม Spin และระยะอ้างอิงไม้ ไม่มีการบังคับใช้ Power Shot อัตโนมัติ');
   }
   remember();
- }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}
+ }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);if(approximatePinUnconfirmed)pinAccuracyWarning.hidden=false;}
 });
 })();

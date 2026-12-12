@@ -185,3 +185,10 @@ Removed mentions of XLab from on-screen branding, page title, warnings and resul
 ## V5.5.1 — disambiguate gauge-yard equivalent
 - 99.31% of a 290yd 1PS nominal club gauge is 288.00yd, but that is **not** the required 259.14yd pin distance, nor predicted ball carry/landing distance.
 - Relabel the existing display as gauge equivalent, show the actual pin distance below and explain the selected Power Shot is included in the nominal range. The original solver and aim remain unchanged.
+
+
+## V5.6.0 — backspin 0PS alternative (experimental, not a validated chip-in solver)
+- Added explicit Backspin selector and automatic **offer** after 0PS Dunk exceeds 100%; user must click to select Backspin. Spin starts at 9 if previously below 9; no Power Shot is consumed.
+- Uses historical player guide modifier for 1W +18y (2W +17, 3W +16, irons +14-15) plus indicated elevation, wind correction approximated by Acrisio, ground power percentage and a nominal club gauge percentage. The resulting value is *an empirical starting-point power estimate*, not an Acrisio-simulated landing/backward-roll trajectory.
+- Does not present unverified AIM/PB or claim the ball returns to the hole. Players should refine with shot observations and safe landing ground beyond the pin. Original Dunk, special shots and vendor physics unchanged.
+- Research: https://gameguidegameguide.blogspot.com/2013/09/pangya-backspin-guide.html ; https://pangyaxo.blogspot.com/ ; https://strategywiki.org/wiki/PangYa/Special_Shots ; https://pangyaxlab.com/guide/en/ .

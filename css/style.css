@@ -91,3 +91,18 @@
 .powerYardRow span{font-size:.73rem;color:#adc7d7}
 .powerYardRow strong{color:#fbd27e!important;font-size:1.5rem!important;line-height:1.2}
 .powerYardRow small{color:#8fabbc;font-size:.7rem}
+
+/* V5.4.0: compact actual shot conditions. */
+.conditionsPanel{padding:16px;margin:18px 0;background:#101e2b;border:1px solid #325064;border-radius:13px}
+.conditionsTitle{margin-bottom:12px}.conditionsTitle h3{margin:6px 0 0;font-size:1rem}
+.conditionsPanel .fieldGrid{gap:12px}
+.conditionRow{display:grid;grid-template-columns:1fr 160px;align-items:center;gap:10px;margin:14px 0;color:#b4c6d8;font-size:.8rem;font-weight:650}
+.slopeAdjust{border-top:1px solid #284252;padding-top:12px;margin-top:12px}
+.slopeAdjust>span{font-size:.78rem;color:#b6c9d8;font-weight:650}
+.slopeButtons{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.slopeButtons button{background:#183247;border:1px solid #3a5c70;color:#d3e9f1;padding:8px 9px;border-radius:7px;font-size:.76rem;flex:1}
+.slopeButtons button:hover{background:#24506b}
+.conditionsHint{color:#9fbaca;font-size:.74rem;line-height:1.65;margin:12px 0 0}
+.conditionResult{background:#122637;border-left:3px solid #48b9ac;padding:11px 12px;border-radius:6px;color:#b9d6e2;font-size:.78rem;line-height:1.6;margin-top:14px}
+.conditionResult[hidden]{display:none}
+@media(max-width:540px){.conditionRow{grid-template-columns:1fr}.slopeButtons button{min-width:50px}}

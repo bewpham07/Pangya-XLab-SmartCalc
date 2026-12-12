@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.2.1</title><link rel="stylesheet" href="./css/style.css?v=5.2.1">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.2.1"></script>
-<script defer src="./js/hole-data.js?v=5.2.1"></script>
-<script defer src="./js/app.js?v=5.2.1"></script>
+<title>Pangya XLab SmartCalc V5.3</title><link rel="stylesheet" href="./css/style.css?v=5.3">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3"></script>
+<script defer src="./js/hole-data.js?v=5.3"></script>
+<script defer src="./js/app.js?v=5.3"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.2.1 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
-<div class="notice" role="note">เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<div class="notice" role="note">ข้อมูล Par 3 บางสนามมีค่าธงจาก Pangya Wiki รุ่นเดิม ตรวจตัวเลขกับ XLab ทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
 <section class="panel">
 <div class="sectionHead"><div><span class="eyebrow">01 / SHOT INPUT + COURSE</span><h2>ข้อมูลการตี</h2></div><button type="button" class="ghost" id="reset">คืนค่าเริ่มต้น</button></div>
 <form id="form" novalidate>
 <div class="windRow">
-<div class="windDial"><div class="dialFace" id="windDial" role="slider" tabindex="0" aria-label="หมุนลูกศรทิศลม" aria-valuemin="0" aria-valuemax="359" aria-valuenow="326" title="ลากลูกศรหรือจุดใดบนวงกลมเพื่อเปลี่ยนทิศลม"><div class="dialRing"></div><div id="arrow" class="arrow">➤</div><span class="north">0°</span><span class="east">90°</span><span class="south">180°</span><span class="west">270°</span></div><div class="dialCaption"><strong id="angleRead">326°</strong><span>ลากลูกศรเพื่อหมุน</span></div></div>
+<div class="windDial"><div class="dialFace" id="windDial" role="slider" tabindex="0" aria-label="หมุนลูกศรทิศลม" aria-valuemin="0" aria-valuemax="359" aria-valuenow="326" title="ลากลูกศรหรือจุดใดบนวงกลมเพื่อเปลี่ยนทิศลม"><svg class="windGauge" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gaugeBg"><stop stop-color="#07243a"/><stop offset="1" stop-color="#01060e"/></radialGradient><linearGradient id="gaugeRim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f7ff"/><stop offset=".48" stop-color="#a1b6c4"/><stop offset="1" stop-color="#64798a"/></linearGradient></defs><circle cx="100" cy="100" r="94" fill="#030a12" stroke="url(#gaugeRim)" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="url(#gaugeBg)" stroke="#4a5868" stroke-width="2"/><circle cx="100" cy="100" r="75" fill="none" stroke="#182a39" stroke-width="1"/><circle cx="100" cy="12" r="3" fill="#fff"/><circle cx="188" cy="100" r="3" fill="#fff"/><circle cx="100" cy="188" r="3" fill="#fff"/><circle cx="12" cy="100" r="3" fill="#fff"/></svg><div id="arrow" class="arrow"><svg viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="arrowBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2dbaff"/><stop offset=".5" stop-color="#0481cc"/><stop offset="1" stop-color="#0358a7"/></linearGradient></defs><path d="M44 5 L69 69 L48 58 L24 91 L8 80 L32 47 L17 35 Z" fill="#001222" opacity=".75" transform="translate(3 4)"/><path d="M44 5 L69 69 L48 58 L24 91 L8 80 L32 47 L17 35 Z" fill="url(#arrowBlue)" stroke="#00385d" stroke-width="1.4"/></svg></div><span id="windDialSpeed" class="windDialSpeed">9m</span></div><div class="dialCaption"><strong id="angleRead">326°</strong><span>ลากลูกศรเพื่อหมุน</span></div></div>
 <div class="windControls">
 <label for="wind">ความเร็วลม (m/s)</label><div class="inputUnit"><input id="wind" name="wind" type="number" min="0" max="20" step="0.1" value="9" required><span>m/s</span></div>
 <label for="angle">องศาลม (0–359°)</label><div class="inputUnit"><input id="angle" name="angle" type="number" min="0" max="359" step="0.1" value="326" required><span>°</span></div>
@@ -26,16 +26,16 @@
 <div class="angleButtons"><button type="button" data-angle="-5">−5°</button><button type="button" data-angle="-1">−1°</button><button type="button" data-angle="1">+1°</button><button type="button" data-angle="5">+5°</button></div>
 <small>ลากลูกศรหรือแตะที่หน้าปัดเพื่อหมุนมุมลมได้เลย ใช้ลูกศรบนคีย์บอร์ดก็ได้</small>
 </div></div>
-<div class="courseRow"><label>สนาม<select name="course" id="course"></select></label><label>วิธีค้นหา<select name="mode"><option value="all">ค้นหาหลายไม้ / หลายท่า</option><option value="selected">เฉพาะไม้ที่เลือก</option></select></label></div>
+<div class="courseRow courseOnly"><label>สนาม<select name="course" id="course"></select></label></div>
 <div class="holePanel">
 <div class="courseRow"><label>หลุม<select name="hole" id="hole"><option value="">เลือกหลุม</option></select></label><label>พาร์ (Par)<select name="par" id="par"><option value="unknown">ยังไม่ทราบ</option><option value="3">Par 3</option><option value="4">Par 4</option><option value="5">Par 5</option></select></label></div>
-<div id="holeMessage" class="holeMessage" role="status">เลือกสนามและหลุม เพื่อดูข้อมูลที่มี</div>
+<div id="holeMessage" class="holeMessage" role="status">เลือกสนามและหลุม เพื่อดูข้อมูลที่มี</div><a id="holeSource" class="holeSource" target="_blank" rel="noopener noreferrer" hidden>ดูแหล่งข้อมูลหลุมอ้างอิง ↗</a>
 <div id="pinGroup" class="pinGroup" hidden><label>ตำแหน่งธง Par 3 (ข้อมูลอ้างอิงเดิม)<select name="pin" id="pin"><option value="">เลือกระยะธง</option></select></label><p>ค่าประจำหลุมเป็นข้อมูล Pangya รุ่นเดิม อาจไม่ตรงกับตำแหน่งธงของ XLab ปัจจุบัน ให้ตรวจค่าบนหน้าจอเกมทุกครั้ง</p></div>
 </div>
 <div class="fieldGrid">
-<label>ระยะหลุม (yd) (yd)<div class="inputUnit"><input name="distance" type="number" step="0.01" min="0.01" max="999" value="220.95" required><span>yd</span></div></label>
+<label>ระยะหลุม (yd)<div class="inputUnit"><input name="distance" type="number" step="0.01" min="0.01" max="999" value="220.95" required><span>yd</span></div></label>
 <label>ความสูง (+/− m) · ปรับตามเกมจริง<div class="inputUnit"><input name="height" type="number" step="0.01" min="-100" max="100" value="5.24" required><span>m</span></div></label>
-<label>ไม้ที่เลือก (ใช้เมื่อเลือกเฉพาะไม้)<select name="club" id="club" required></select></label>
+<label>ไม้ที่ใช้ตี<select name="club" id="club" required></select></label>
 <label>ระยะ 1W ปกติ (yd)<div class="inputUnit"><input name="maxrange" type="number" step="0.1" min="180" max="400" value="230" required><span>yd</span></div></label>
 <label>Ground (%)<div class="inputUnit"><input name="ground" type="number" min="1" max="100" step="0.1" value="100" required><span>%</span></div></label>
 <label>Slope<div class="inputUnit"><input name="slope" type="number" min="-100" max="100" step="0.1" value="0" required><span>value</span></div></label>

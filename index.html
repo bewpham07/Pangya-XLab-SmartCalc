@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.4.5</title><link rel="stylesheet" href="./css/style.css?v=5.4.5">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.4.5"></script>
-<script defer src="./js/hole-data.js?v=5.4.5"></script>
-<script defer src="./js/app.js?v=5.4.5"></script>
+<title>Pangya XLab SmartCalc V5.4.6</title><link rel="stylesheet" href="./css/style.css?v=5.4.6">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.4.6"></script>
+<script defer src="./js/hole-data.js?v=5.4.6"></script>
+<script defer src="./js/app.js?v=5.4.6"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.4.5 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.4.6 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par อ้างอิง Pangya Wiki รุ่นเดิม ไม่ใช่ข้อมูล XLab สด ตรวจระยะธงทศนิยมและความสูงจากเกมทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
 <section class="panel">
 <div class="sectionHead"><div><span class="eyebrow">01 / SHOT INPUT + COURSE</span><h2>ข้อมูลการตี</h2></div><button type="button" class="ghost" id="reset">คืนค่าเริ่มต้น</button></div>
-<form id="form" novalidate>
+<form id="form" novalidate><div id="validationSummary" class="validationSummary" role="alert" aria-live="polite" hidden></div>
 <div class="quickTitle"><div><strong>ตั้งค่าช็อต</strong><small>เลือกท่าตี → กรอกระยะและลม → ผลอัปเดตเอง</small></div><div class="quickTitleActions"><label class="autoCalcSwitch" title="เปิด/ปิดการคำนวณอัตโนมัติ"><input type="checkbox" id="autoCalc" checked><span>Auto CAL</span></label><button type="button" id="scrollToResults" class="quickJump">ดูผลลัพธ์ ↓</button></div></div>
 <div class="windRow" id="windSection">
 <div class="windDial"><div class="dialFace" id="windDial" role="slider" tabindex="0" aria-label="หมุนลูกศรทิศลม" aria-valuemin="0" aria-valuemax="359" aria-valuenow="326" title="ลากลูกศรหรือจุดใดบนวงกลมเพื่อเปลี่ยนทิศลม"><svg class="windGauge" viewBox="0 0 220 220" aria-hidden="true">

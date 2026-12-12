@@ -179,3 +179,9 @@
 .autoCalcSwitch input{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;margin:0;accent-color:#42ddab;cursor:pointer}
 .autoCalcSwitch:has(input:not(:checked)){background:#1b2934;border-color:#456174;color:#9db6c7}
 @media(max-width:540px){.quickTitle{flex-wrap:wrap}.quickTitleActions{width:100%;justify-content:space-between}.quickTitleActions .quickJump{flex:1}}
+
+/* V5.4.4: Pangya XLab screenshot-inspired wind dial. Mechanical angle behavior unchanged. */
+#windSection .dialFace{width:196px;height:196px;filter:drop-shadow(0 2px 5px #0008)}
+#windSection .dialFace .gameArrow{width:105px;height:105px;filter:drop-shadow(1px 3px 2px #01060a88)}
+#windSection .dialFace .windDialSpeed{right:7px;bottom:13px;color:#fefefe;font-size:1.52rem;font-weight:950;letter-spacing:-.03em;-webkit-text-stroke:1.5px #080808;text-shadow:2px 2px 0 #080808,-1px -1px 0 #080808,0 2px 3px #000}
+@media(max-width:540px){#windSection .dialFace{width:180px;height:180px}#windSection .dialFace .gameArrow{width:99px;height:99px}#windSection .dialFace .windDialSpeed{font-size:1.4rem}}

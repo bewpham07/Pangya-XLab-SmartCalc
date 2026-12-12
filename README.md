@@ -180,3 +180,8 @@ Removed mentions of XLab from on-screen branding, page title, warnings and resul
 - Adds an inverted numerical solver to estimate 100% Dunk crossing distance with the current elevation, wind, spin and ground; shows shortfall instead of only failing. When available, offers an explicit one-click 1PS alternative without automatically changing PS.
 - Keeps correctly entered 1W yardage from receiving amber warning merely because the modeled Dunk is over 100%. The original physics implementation remains unchanged.
 - Sources: https://pangyaxo.blogspot.com/ and https://github.com/yongxb/pangya-calculator .
+
+
+## V5.5.1 — disambiguate gauge-yard equivalent
+- 99.31% of a 290yd 1PS nominal club gauge is 288.00yd, but that is **not** the required 259.14yd pin distance, nor predicted ball carry/landing distance.
+- Relabel the existing display as gauge equivalent, show the actual pin distance below and explain the selected Power Shot is included in the nominal range. The original solver and aim remain unchanged.

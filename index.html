@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.3.9</title><link rel="stylesheet" href="./css/style.css?v=5.3.9">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.9"></script>
-<script defer src="./js/hole-data.js?v=5.3.9"></script>
-<script defer src="./js/app.js?v=5.3.9"></script>
+<title>Pangya XLab SmartCalc V5.4.0</title><link rel="stylesheet" href="./css/style.css?v=5.4.0">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.4.0"></script>
+<script defer src="./js/hole-data.js?v=5.4.0"></script>
+<script defer src="./js/app.js?v=5.4.0"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.9 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.4.0 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par 3 บางสนามมีค่าธงจาก Pangya Wiki รุ่นเดิม ตรวจตัวเลขกับ XLab ทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
@@ -59,11 +59,32 @@
 <label>ความสูง (+/− m) · ปรับตามเกมจริง<div class="inputUnit"><input name="height" type="number" step="0.01" min="-100" max="100" value="5.24" required><span>m</span></div></label>
 <label>ไม้ที่ใช้ตี<select name="club" id="club" required></select></label>
 <label>ระยะอ้างอิง 1W ในเกม (yd)<div class="inputUnit"><input name="maxrange" type="number" step="0.1" min="180" max="400" value="230" required><span>yd</span></div></label>
-<label>Ground (%)<div class="inputUnit"><input name="ground" type="number" min="1" max="100" step="0.1" value="100" required><span>%</span></div></label>
-<label>Slope<div class="inputUnit"><input name="slope" type="number" min="-100" max="100" step="0.1" value="0" required><span>value</span></div></label>
+<label>แรงส่งพื้นใต้ลูก (Ground %) <div class="inputUnit"><input name="ground" id="ground" type="number" min="1" max="100" step="0.1" value="100" required><span>%</span></div></label>
+<label>ลูกเอียงซ้าย / ขวา (Slope)<div class="inputUnit"><input name="slope" id="slope" type="number" min="-100" max="100" step="0.1" value="0" required><span>ค่า</span></div></label>
 <label>Spin<div class="inputUnit"><input name="spin" type="number" min="-30" max="30" step="1" value="0" required><span>value</span></div></label>
 <label>Curve<div class="inputUnit"><input name="curve" type="number" min="-30" max="30" step="1" value="0" required><span>value</span></div></label>
-</div><div class="shotPicker"><label for="shot">เลือกท่าตี</label><select name="shot" id="shot"><option value="DUNK">Dunk (ตีปกติ)</option><option value="TOMAHAWK">Tomahawk</option><option value="SPIKE">Spike</option><option value="COBRA">Cobra</option></select></div><div class="courseRow extraInputs"><label>ระดับเกจ Power Shot<select name="powershot" id="powershot"><option value="0">ไม่ใช้เกจ (Dunk ปกติ)</option><option value="1">1 เกจ (+10 yd) · ท่าพิเศษมาตรฐาน</option><option value="2">2 เกจ (+20 yd)</option><option value="3">Item +15 yd</option></select><small id="psInfo" class="psInfo">Dunk ปกติไม่ใช้เกจ Power Shot</small></label><label>โบนัสระยะอุปกรณ์ (yd)<div class="inputUnit"><input name="bonus" type="number" min="-20" max="60" step="0.5" value="0"><span>yd</span></div></label></div><p class="formHelp">หมายเหตุ: ใช้ระยะ 1W ที่แสดงในเกมเป็นค่าอ้างอิงสำหรับไม้ Wood ส่วน Iron / Wedge ใช้ฐานของ Acrisio และโบนัสอุปกรณ์ที่กรอกไว้ เป็นการประมาณ ไม่ใช่การอ่านข้อมูลจากเกม</p>
+</div>
+<section class="conditionsPanel">
+  <div class="conditionsTitle"><span class="eyebrow">03 / SHOT CONDITIONS</span><h3>สภาพสนามและลูกเอียง</h3></div>
+  <div class="fieldGrid">
+    <label>สภาพอากาศ<select name="weather" id="weather">
+      <option value="clear">☀ ปกติ / ฟ้าใส</option>
+      <option value="rain">☔ ฝนตก</option>
+      <option value="snow">❄ หิมะตก</option>
+    </select></label>
+    <label>พื้นใต้ลูก<select name="lie" id="lie">
+      <option value="fairway">Fairway / Tee (100% ตัวอย่าง)</option>
+      <option value="rough95">Rough เบา (95% ตัวอย่าง)</option>
+      <option value="rough90">Rough หนา (90% ตัวอย่าง)</option>
+      <option value="bunker80">Sand / Bunker (80% ตัวอย่าง)</option>
+      <option value="custom">กำหนด Ground % เองจากเกม</option>
+    </select></label>
+  </div>
+  <div class="conditionRow"><label for="weatherAdjust">ชดเชยระยะจากฝน / หิมะ (yd)</label><div class="inputUnit"><input id="weatherAdjust" name="weatherAdjust" type="number" min="-20" max="20" step="0.1" value="0"><span>yd</span></div></div>
+  <div class="slopeAdjust"><span>ปรับลูกเอียง</span><div class="slopeButtons"><button type="button" data-slope="-1">เอียง −1</button><button type="button" data-slope="-0.1">−0.1</button><button type="button" data-slope="0">ตรง</button><button type="button" data-slope="0.1">+0.1</button><button type="button" data-slope="1">+1</button></div></div>
+  <p id="conditionsHint" class="conditionsHint">เปอร์เซ็นต์พื้นและค่าลูกเอียงส่งเข้า Acrisio Engine โดยตรง; อัตราพื้นและการชดเชยฝน/หิมะยังต้องตรวจเทียบกับ XLab จริง</p>
+</section>
+<div class="shotPicker"><label for="shot">เลือกท่าตี</label><select name="shot" id="shot"><option value="DUNK">Dunk (ตีปกติ)</option><option value="TOMAHAWK">Tomahawk</option><option value="SPIKE">Spike</option><option value="COBRA">Cobra</option></select></div><div class="courseRow extraInputs"><label>ระดับเกจ Power Shot<select name="powershot" id="powershot"><option value="0">ไม่ใช้เกจ (Dunk ปกติ)</option><option value="1">1 เกจ (+10 yd) · ท่าพิเศษมาตรฐาน</option><option value="2">2 เกจ (+20 yd)</option><option value="3">Item +15 yd</option></select><small id="psInfo" class="psInfo">Dunk ปกติไม่ใช้เกจ Power Shot</small></label><label>โบนัสระยะอุปกรณ์ (yd)<div class="inputUnit"><input name="bonus" type="number" min="-20" max="60" step="0.5" value="0"><span>yd</span></div></label></div><p class="formHelp">หมายเหตุ: ใช้ระยะ 1W ที่แสดงในเกมเป็นค่าอ้างอิงสำหรับไม้ Wood ส่วน Iron / Wedge ใช้ฐานของ Acrisio และโบนัสอุปกรณ์ที่กรอกไว้ เป็นการประมาณ ไม่ใช่การอ่านข้อมูลจากเกม</p>
 <button type="submit" id="calculate" class="primary">◎ คำนวณช็อต (CALCULATE)</button>
 </form>
 </section></main>
@@ -71,7 +92,7 @@
 <section class="panel resultPanel"><span class="eyebrow">02 / PHYSICS RESULT</span><h2>ผลแรงตี</h2><p id="status" class="status" role="status" aria-live="polite">กรอกข้อมูลแล้วกดคำนวณ</p><div id="powerHelp" class="powerHelp" hidden role="status"><strong id="powerHelpTitle"></strong><p id="powerHelpText"></p></div>
 <div class="metricGrid"><div class="metric"><span>POWER (โมเดล)</span><strong id="powerResult">—</strong><small>เปอร์เซ็นต์แรงตี</small><div class="powerYardRow"><span>ตำแหน่งเกจแรงตีโดยประมาณ</span><strong id="powerYardResult">—</strong><small id="powerYardBasis">เทียบกับระยะไม้ที่เลือก</small></div></div><div class="metric"><span>AIM · เล็งชดเชย</span><strong id="aimResult">—</strong><small id="aimDirection">ยังไม่มีผลการเล็ง</small></div></div><div id="aimDetail" class="aimDetail" hidden><div class="aimColumns"><div><span>ลาย PB จาก Acrisio</span><strong id="pbResult">—</strong></div><div><span>ประมาณจำนวนช่อง *</span><strong id="squareResult">—</strong></div></div><p id="aimCaution">* สูตรอ้างอิง Pangya แบบเก่า 1 PB ≈ 0.22 ช่อง เมื่อใช้การตั้งค่าหน้าจอและซูมแบบคลาสสิก ยังไม่สอบเทียบ XLab</p></div>
 <div class="best"><span class="eyebrow">ผลการตีที่เลือก</span><strong id="bestShot">—</strong><span id="shotDetail">เลือกไม้และท่าตีที่ต้องการก่อนกดคำนวณ</span></div>
-<div class="note">คืนการแสดง PB และจำนวนช่องให้แล้วเพื่อใช้ประเมินไลน์ แต่ค่าเหล่านี้เป็นผลจำลองจาก Acrisio + สูตรนับช่อง Pangya แบบเก่า ไม่ใช่ค่าเล็งที่ยืนยันสำหรับ XLab; ความละเอียดจอและการซูมอาจทำให้จำนวนช่องต่างกัน</div>
+<div id="conditionResult" class="conditionResult" hidden></div><div class="note">คืนการแสดง PB และจำนวนช่องให้แล้วเพื่อใช้ประเมินไลน์ แต่ค่าเหล่านี้เป็นผลจำลองจาก Acrisio + สูตรนับช่อง Pangya แบบเก่า ไม่ใช่ค่าเล็งที่ยืนยันสำหรับ XLab; ความละเอียดจอและการซูมอาจทำให้จำนวนช่องต่างกัน</div>
 </section>
 <section class="panel mini"><h3>ข้อจำกัด</h3><p>คำนวณจาก Acrisio Smart Calculator ต้นฉบับในเบราว์เซอร์ ไม่มีการอ่านหน่วยความจำเกม ไฟล์เกม หรือเครือข่ายเกม ไม่รองรับ One-Click Data Detection ในรุ่นนี้</p><a href="https://github.com/bewpham07/Pangya-XLab-SmartCalc" target="_blank" rel="noopener noreferrer">ดู Source Code บน GitHub ↗</a></section>
 </aside></div>

@@ -197,3 +197,18 @@ input.fieldInvalid,select.fieldInvalid{border:2px solid #ff5d70!important;backgr
 input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-shadow:0 0 0 2px #e89e3040!important}
 .inlineValidation{display:block;color:#ff8e9d;font-size:.76rem;line-height:1.5;margin-top:5px}
 .inlineValidation.isWarning{color:#ffc977}
+
+/* V5.4.7: image-like one-tap lie/slope presets with editable numeric Ground% */
+.lieVisualPanel{order:3;padding:13px 14px;margin:0 0 14px;background:#102633;border:1px solid #34616b;border-radius:12px}
+.lieVisualHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lieVisualHead strong{font-size:.9rem;color:#e0faf5}.lieVisualHead span{font-size:.72rem;color:#96b5c6}
+.lieVisualOptions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.lieVisualOption{min-width:0;padding:7px 4px 8px;background:#122f3d;border:1px solid #385a6c;border-radius:9px;color:#d4e8f0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.lieVisualOption:hover{background:#1c3a4d}
+.lieVisualOption.isActive{background:#0b514f;border-color:#59e6c5;box-shadow:inset 0 0 0 1px #67edcd55}
+.lieVisualOption svg{width:100%;max-width:82px;height:65px;display:block}
+.lieVisualOption strong{font-size:.76rem}.lieVisualOption small{font-size:.64rem;color:#9dbccd;line-height:1.2;text-align:center}
+.lieVisualOption.isActive strong{color:#afffe7}
+.lieVisualFeedback{font-size:.74rem;color:#a5d5d2;margin:11px 0 0;line-height:1.5}
+#windSection{order:4}#courseSection{order:5}.holePanel{order:6}#advancedDetails{order:7}.extraInputs{order:8}.formHelp{order:9}#calculate{order:10}.calcHint{order:11}
+@media(max-width:540px){.lieVisualPanel{padding:10px}.lieVisualOptions{gap:4px}.lieVisualOption{padding:6px 2px}.lieVisualOption svg{height:47px}.lieVisualOption strong{font-size:.66rem}.lieVisualOption small{font-size:.55rem}}

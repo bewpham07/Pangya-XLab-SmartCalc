@@ -135,3 +135,7 @@ This version adds weather (clear/rain/snow), lie-ground presets (fairway/tee, li
 - Course selector now reports Par N/18 (Pangya เดิม); every sourced course has a direct Pangya Wiki overview link. The remaining selectable course names have no verified table imported and are still labeled as missing.
 - Verified sources: https://pangya.wiki/wiki/Ice_Spa ; https://pangya.wiki/wiki/Lost_Seaway ; https://pangya.wiki/wiki/Eastern_Valley ; https://pangya.wiki/wiki/White_Wiz ; https://pangya.wiki/wiki/Ice_Inferno ; https://pangya.wiki/wiki/West_Wiz ; https://pangya.wiki/wiki/Abbot_Mine ; https://pangya.wiki/wiki/Blue_Water .
 - Live XLab decimal distances/elevation and random live pin positions are **not** in the historic source; calculator continues to require manual verification. No invented measurements.
+
+
+## V5.4.4 — wind dial visual refresh
+Rebuilt wind dial SVG to match the user-provided reference: silver metal circular rim, olive-gold surround, dark center, four bolts, bold asymmetric blue arrow and white wind-speed text with black outline. Existing pointer rotation/angle computation and Auto CAL remain unchanged.

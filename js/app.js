@@ -1,4 +1,4 @@
-/* V5.6.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.6.4: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Aim/PB outputs are illustrative model values.
  */
 (() => {
@@ -51,6 +51,19 @@ function renderGreenResearch(){
 }
 
 const defaultValues=Object.fromEntries(new FormData(form));
+const LAST_1W_KEY='pangya-smartcalc-last-1w-v1';
+function valid1W(value){
+ const n=Number(value);
+ return String(value).trim()!==''&&Number.isFinite(n)&&n>=180&&n<=400;
+}
+function latest1W(){
+ try{
+  const saved=localStorage.getItem(LAST_1W_KEY);
+  if(saved!==null&&valid1W(saved))return saved;
+ }catch{}
+ const current=form.elements.namedItem('maxrange').value;
+ return valid1W(current)?current:defaultValues.maxrange;
+}
 const quickShotButtons=Array.from(document.querySelectorAll('[data-shot]'));
 const miniBar=$('#mobileResultBar');
 function syncShotButtons(){
@@ -108,6 +121,8 @@ function showValidation(name,message,{focus=false,level='error'}={}){
  if(focus){const el=fieldOf(name);const advanced=el?.closest('#advancedDetails');if(advanced)advanced.open=true;el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus({preventScroll:true});}
 }
 function checkInputs(){
+ if(!CLUBS.some(v=>v[0]===form.elements.namedItem('club').value))
+  return{name:'club',message:'กรุณาเลือกไม้ที่ใช้ตี'};
  for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',0.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20],['greenAimCorrection',-10,10]]){
   const el=fieldOf(name),raw=el?.value;
   if(raw==null||String(raw).trim()==='')return{name,message:'ต้องกรอกตัวเลข'};
@@ -401,6 +416,13 @@ let submitting=false;
 try{const saved=localStorage.getItem('xlab-auto-calc-v1');if(saved==='false')autoCalcToggle.checked=false;}catch{}
 function scheduleAutoCalc(){
  if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
+ // Do not submit or show form errors while essential hole/club inputs are blank.
+ if(!['distance','height','club'].every(k=>String(form.elements.namedItem(k).value).trim()!=='')){
+  display([],0,{});
+  clearPowerHelp();
+  status('กรอกระยะหลุม ความสูง และเลือกไม้ก่อนคำนวณ');
+  return;
+ }
  if(!autoCalcToggle.checked||submitting)return;
  // Recalculate after the current input sequence has settled; rapid input never stacks expensive simulations.
  autoCalcTimer=setTimeout(()=>{
@@ -410,7 +432,11 @@ function scheduleAutoCalc(){
  },350);
 }
 function remember(recalculate=true){
- try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}
+ try{
+  const oneW=form.elements.namedItem('maxrange').value;
+  if(valid1W(oneW))localStorage.setItem(LAST_1W_KEY,oneW);
+  localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));
+ }catch{}
  if(recalculate)scheduleAutoCalc();
 }
 autoCalcToggle.addEventListener('change',()=>{
@@ -420,6 +446,11 @@ autoCalcToggle.addEventListener('change',()=>{
 });
 function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+a+'deg)';$('#angleSlider').value=Math.round(a);$('#windDialSpeed').textContent=String(form.elements.namedItem('wind').value||0)+'m';const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
+try{
+ const recent=localStorage.getItem(LAST_1W_KEY);
+ if(recent!==null&&valid1W(recent))form.elements.namedItem('maxrange').value=recent;
+ else if(valid1W(form.elements.namedItem('maxrange').value))localStorage.setItem(LAST_1W_KEY,form.elements.namedItem('maxrange').value);
+}catch{}
 // Backspin is temporarily disabled. Restore old saved selection to a valid standard shot.
 if(!SHOTS.includes(form.elements.namedItem('shot').value))form.elements.namedItem('shot').value='DUNK';
 function initHoleList(){
@@ -606,7 +637,19 @@ document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',
 for(const n of ['maxrange','wind','spin'])form.elements.namedItem(n).addEventListener('input',renderGreenResearch);
 form.addEventListener('input',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});
 form.addEventListener('change',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();});
-$('#reset').addEventListener('click',()=>{clearAllValidation();approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();syncLieVisual();compass();remember(false);display([],0,{});status('คืนค่าเริ่มต้นแล้ว');scheduleAutoCalc();});
+$('#reset').addEventListener('click',()=>{
+ if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
+ const lastRange=latest1W();
+ clearAllValidation();approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();
+ for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}
+ form.elements.namedItem('distance').value='';
+ form.elements.namedItem('height').value='';
+ form.elements.namedItem('club').value='';
+ form.elements.namedItem('maxrange').value=lastRange;
+ renderHole();updateSpecialPS();syncShotButtons();renderConditionsHint();syncLieVisual();compass();
+ remember(false);display([],0,{});
+ status('รีเซ็ตแล้ว: ระยะหลุม ความสูง และไม้เป็น — · คงระยะ 1W ล่าสุด '+lastRange+' yd');
+});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  const autoDriven=!e.submitter;

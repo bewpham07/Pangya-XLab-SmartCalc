@@ -120,3 +120,11 @@ This version adds weather (clear/rain/snow), lie-ground presets (fairway/tee, li
 - Weather and lie settings remain available in a collapsible section, without altering physics calculations.
 - Desktop result panel stays visible while scrolling; on narrow screens a bottom bar shows the latest Power/AIM with a tap-through to full results.
 - All existing input names, physics code paths, auto-save and calculation formulas are preserved. Mobile controls remain keyboard-accessible with a shot select backed by button controls.
+
+
+## V5.4.2 — Auto CAL
+- Auto CAL is enabled by default. All user edits that already call `remember()` (wind dial, angle buttons, distance, height, wood selection, shot, Power Shot, weather, lie, slope, course/hole and pin presets) queue a fresh calculation **350ms after input activity stops**.
+- Only one timer may be pending, cleared and rescheduled on subsequent changes; expensive solver loops are never invoked for each keypress.
+- Manual CALCULATE continues to work and cancels any pending auto calculation; successful/manual submits call `remember(false)` to prevent a submission loop.
+- An explicit Auto CAL checkbox disables/enables recalculation, with the preference persisted independently in localStorage. Reset restores defaults and queues a single auto calculation when enabled.
+- Physics, calibration and output formulas unchanged.

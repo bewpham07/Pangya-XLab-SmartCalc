@@ -91,3 +91,8 @@ If the selected configuration produces no valid shot because the model requires 
 - Model signed deviation is computed with the existing Acrisio model: `pb = desvioByDegree(found.desvio, pinYards) / YARDS_TO_PB`; `YARDS_TO_PB=0.2167` is in the preserved vendor source. This is **PB from original simulator**, not an XLab screen calibration.
 - Approximate **classic Pangya** squares are `pb × 0.22`, based on Thai Pangya's legacy instructions at https://thaipangya.blogspot.com/2011/08/thai-pangya.html (640×480 display and specific zoom/alignment). **Do not assume the 0.22 conversion matches XLab at 1920×1080 or different zoom**.
 - Interface explicitly labels directional sign as *model convention*; confirm actual left/right compensation using in-game shot experiments. No aim overlay/pixel alignment is claimed.
+
+
+## V5.3.8 — number on the shot power bar (yard equivalent)
+- Show a **nominal power-gauge yard equivalent** alongside model percent: `gaugeYards = simulatedPowerPercent/100 × r.range`, where `r.range` is the selected club's range including the selected Power Shot, returned by the Acrisio model.
+- Example at 1W 280y, DUNK 93.34%: nominal gauge position ≈ 261.35y. This is *not actual ball travel, carry distance, or proof of landing on the green*. The engine uses nonlinear velocity and trajectory; visual in-game gauge calibration may also differ.

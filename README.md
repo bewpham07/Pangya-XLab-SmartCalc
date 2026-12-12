@@ -150,3 +150,10 @@ The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -
 - Manual CAL focuses/scrolls to the invalid field, including opening a collapsed advanced section; automatic CAL marks errors without stealing keyboard focus while the user types.
 - For a valid input set whose 1W Dunk requires more than 100% in the source model, the 1W field gets an **amber warning**, not a red invalid-input marker, because insufficient modeled power is not proof the user entered the wrong value.
 - Clearing/editing the field removes the stale hint; calculation continues to use the original Acrisio source unmodified.
+
+
+## V5.4.7 — visual five-option lie selector
+- Added five clickable vector illustrations: flat, left tilt, right tilt, rough and bunker. This is original SVG artwork resembling the familiar in-game ball icon but does not copy the game's assets.
+- Flat resets Fairway 100% and Slope 0; left/right preset Slope -1/+1 only, retaining the selected surface and Ground %. Rough and Bunker preset example Ground 95%/80% respectively **only on first switching to that surface**.
+- Players can freely override Ground % (1–100 according to model validator) and Slope (-100 to 100) with the existing numeric fields. Manual values retain the selected rough/bunker type and are passed unchanged into Acrisio physics. Multiple cards can be active (e.g. left tilt + bunker).
+- Auto CAL, numeric error highlights and local-storage restore preserved. Values are estimated presets, not guaranteed XLab lie physics or slope signs.

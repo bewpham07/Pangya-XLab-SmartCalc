@@ -1,4 +1,4 @@
-/* V5.3.4: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.3.5: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -52,9 +52,8 @@ function simulate(i,club,shot,ps){
  const range=found.power_range;
  const percentage=found.power*100;
  const pb=lateral/YARDS_TO_PB;
- if(![lateral,range,percentage,pb].every(finite)||percentage<=0||range<=0)return null;
- // The original solver allows up to 130% for diagnosis. Preserve that number;
- // classify it as outside playable 0–100% instead of silently dropping it.
+ if(![lateral,range,percentage,pb].every(finite)||percentage<=0||percentage>100||range<=0)return null;
+ // The original solver may return >100% for diagnostic purposes: not a playable shot.
  // Safety filter: a solution with an implausibly short club range should not be recommended.
  // Conservative heuristic, NOT a validated XLab ball-flight limit.
  if(i.distance > range*(shot==='DUNK'?1.15:1.30))return null;
@@ -73,30 +72,22 @@ function display(rows,attempted,i){
  if(!rows.length){
   $('#powerResult').textContent='—';
   $('#powerResult').classList.remove('overPower');
-  $('#aimResult').textContent='—';
   $('#bestShot').textContent='—';
-  $('#shotDetail').textContent='ไม่พบคำตอบจากโมเดลสำหรับค่าที่เลือก';
+  $('#shotDetail').textContent='ไม่พบแรงตีที่ใช้ได้สำหรับค่าที่เลือก';
   return;
  }
  const r=rows[0];
  $('#powerResult').textContent=fmt(r.power)+'%';
- $('#powerResult').classList.toggle('overPower',r.power>100);
- $('#aimResult').textContent=(r.pb>=0?'+':'')+fmt(r.pb);
+ $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
- $('#shotDetail').textContent='Power Shot '+['ปกติ','1PS','2PS','Item+15'][r.ps]+' · ระยะเบี่ยงในโมเดล '+fmt(r.aim)+' yd';
- if(r.power>100)warnPower(r,i);
+ $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · Dunk ต้องสอบเทียบการตกเข้าหลุมจริง':' · สูตรยังไม่สอบเทียบกับ XLab');
 }
 const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
 function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';}
-function warnPower(r,i){
-  powerHelp.hidden=false;
-  if(r.power>100){
-    powerHelpTitle.textContent='ค่าที่โมเดลต้องการเกิน 100% เล็กน้อย — ไม่บังคับ Power Shot';
-    powerHelpText.textContent='ไม้ '+label(r.club)+' ระยะอ้างอิง '+fmt(i.maxrange)+' yd / หลุม '+fmt(i.distance)+' yd · โมเดลประเมิน '+fmt(r.power)+'% (เกิน '+fmt(r.power-100)+' จุดเปอร์เซ็นต์) จากลม/ความสูง/สปินที่กรอก · ระยะหน้าไม้ไม่ใช่ระยะ Carry ที่รับประกัน ช็อตนี้ยังไม่ผ่านการสอบเทียบกับ XLab จริง ทดลองที่ 100% ในเกมได้ แต่ยังไม่ยืนยันว่าจะลงหลุมหรือถึงธง';
-  }else{
-    powerHelpTitle.textContent='ผลจากฟิสิกส์จำลอง ยังไม่ได้สอบเทียบ XLab';
-    powerHelpText.textContent='ผลคำนวณสำหรับ '+i.shot+' แสดงค่าตามโมเดล Acrisio เท่านั้น';
-  }
+function showShotLimit(message){
+ powerHelpTitle.textContent='ช็อตนี้ยังไม่มีแรงตีที่ใช้งานได้';
+ powerHelpText.textContent=message;
+ powerHelp.hidden=false;
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
@@ -193,7 +184,15 @@ form.addEventListener('submit',e=>{
  e.preventDefault();
  try{
   clearPowerHelp();
-  status('กำลังคำนวณท่าตีที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
+  status('กำลังตรวจสอบช็อตที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
+  // XLab's special shots require activating a Power Shot; a no-PS simulated
+  // TOMAHAWK/SPIKE/COBRA output is not an executable in-game shot.
+  if(i.shot!=='DUNK' && i.powershot===0){
+    display([],0,i);
+    showShotLimit('ท่า '+i.shot+' ต้องเปิด Power Shot ในเกมก่อน โปรดเลือก 1PS, 2PS หรือ Item +15 ที่คุณใช้จริง แล้วคำนวณใหม่');
+    status('ยังไม่คำนวณ: ท่าพิเศษต้องใช้ Power Shot');
+    return;
+  }
   for(const club of clubs){
    const type=CLUB_INFO[club]?.type;
    // Preserve short-game solver behavior; do not fabricate unsupported putting results.
@@ -209,7 +208,10 @@ form.addEventListener('submit',e=>{
   rank(result,i);display(result,attempted,i);
 
   const more=' · ไม้ '+label(i.club);
-  status(result.length?(result[0].power>100?'โมเดลประเมิน '+fmt(result[0].power)+'% (เกิน 100%): ไม่บังคับ Power Shot · อ่านคำอธิบายด้านล่าง':'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)'):'โมเดลหาคำตอบไม่ได้สำหรับ '+i.shot+more+' · ตรวจระยะ ความสูง และค่าพลัง');
+  status(result.length?'คำนวณแรงตี '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบใน XLab)':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
+  if(!result.length){
+    showShotLimit('โมเดลยังหาคำตอบที่ใช้ได้ในช่วงแรง 0–100% ไม่ได้ โปรดตรวจระยะหลุม ความสูง ทิศลม Spin และระยะอ้างอิงไม้ ไม่มีการบังคับใช้ Power Shot อัตโนมัติ');
+  }
   remember();
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}
 });

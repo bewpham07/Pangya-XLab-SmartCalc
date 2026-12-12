@@ -6,7 +6,7 @@
 const $ = s=>document.querySelector(s);
 const form=$('#form');
 const CLUBS=[['_1W','1W'],['_2W','2W'],['_3W','3W'],['_2I','2I'],['_3I','3I'],['_4I','4I'],['_5I','5I'],['_6I','6I'],['_7I','7I'],['_8I','8I'],['_9I','9I'],['PW','PW'],['SW','SW'],['PT1','PT1'],['PT2','PT2']];
-const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA','BACKSPIN'];
+const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA'];
 // Course names grounded in Pangya Pangya official course gallery; no invented per-hole yardages.
 const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon','Blue Water','Sepia Wind','Wind Hill','Wiz Wiz','West Wiz','Blue Moon','Silvia Cannon','Ice Cannon','White Wiz','Shining Sand','Pink Wind','Deep Inferno','Ice Spa','Lost Seaway','Eastern Valley','Ice Inferno','Wiz City','Abbot Mine','Mystic Ruins','Grand Zodiac'];
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
@@ -310,6 +310,7 @@ const backspinOffer=$('#backspinOffer');
 const backspinOfferTitle=$('#backspinOfferTitle');
 const backspinOfferText=$('#backspinOfferText');
 $('#useBackspin').addEventListener('click',()=>{
+ return; // Temporarily disabled.
  const selected=form.elements.namedItem('shot');
  selected.value='BACKSPIN';
  form.elements.namedItem('powershot').value='0';
@@ -319,6 +320,7 @@ $('#useBackspin').addEventListener('click',()=>{
 });
 function showBackspinAlternative(i){
  backspinOffer.hidden=true;
+ return; // Backspin research and alternative UI are disabled until re-enabled.
  if(i.shot!=='DUNK'||i.powershot!==0)return;
  const trial=estimateBackspin({...i,shot:'BACKSPIN',powershot:0,spin:Math.max(i.spin,9)});
  if(!trial)return;
@@ -418,12 +420,15 @@ autoCalcToggle.addEventListener('change',()=>{
 });
 function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+a+'deg)';$('#angleSlider').value=Math.round(a);$('#windDialSpeed').textContent=String(form.elements.namedItem('wind').value||0)+'m';const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
+// Backspin is temporarily disabled. Restore old saved selection to a valid standard shot.
+if(!SHOTS.includes(form.elements.namedItem('shot').value))form.elements.namedItem('shot').value='DUNK';
 function initHoleList(){
  holeSelect.replaceChildren();
  holeSelect.add(new Option('เลือกหลุม',''));
  for(let i=1;i<=18;i++)holeSelect.add(new Option('หลุม '+i,String(i)));
 }
 $('#applyResearchedGreen').addEventListener('click',()=>{
+ return; // Temporarily disabled with green panel.
  const sample=selectedGreenExample;
  if(!sample)return;
  if(Number(form.elements.namedItem('maxrange').value)!==sample.clubRange||
@@ -570,13 +575,12 @@ document.querySelectorAll('[data-slope]').forEach(btn=>btn.addEventListener('cli
 renderConditionsHint();syncLieVisual();
 const shotSelect=form.elements.namedItem('shot'),psSelect=form.elements.namedItem('powershot');
 function updateSpecialPS(){
- const special=shotSelect.value!=='DUNK'&&shotSelect.value!=='BACKSPIN';
+ const special=shotSelect.value!=='DUNK';
  // Select 1PS when special shot is chosen; retain 2PS or Item when user explicitly selects it.
  if(special && psSelect.value==='0')psSelect.value='1';
  if(shotSelect.value==='BACKSPIN')psSelect.value='0';
- $('#psInfo').textContent=shotSelect.value==='BACKSPIN'
-  ?'Backspin ใช้ 0PS · ตั้ง Spin เริ่มต้น 9 (ถ้าในเกมตั้งได้) · ตัวเลข Power เป็นสูตรประมาณ'
-  :special?'ท่าพิเศษใช้ Power Shot อยู่แล้ว เริ่มที่ 1 เกจ (+10 yd); เลือก 2 เกจได้เมื่อใช้จริง'
+ $('#psInfo').textContent=special
+  ?'ท่าพิเศษใช้ Power Shot อยู่แล้ว เริ่มที่ 1 เกจ (+10 yd); เลือก 2 เกจได้เมื่อใช้จริง'
   :'Dunk ปกติไม่ใช้เกจ (สามารถเลือก Power Shot เพิ่มได้หากตีจริง)';
 }
 quickShotButtons.forEach(btn=>btn.addEventListener('click',()=>{
@@ -586,11 +590,11 @@ quickShotButtons.forEach(btn=>btn.addEventListener('click',()=>{
 }));
 $('#scrollToResults').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
 $('#miniDetail').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
-shotSelect.addEventListener('change',()=>{syncShotButtons();
- if(shotSelect.value==='DUNK'||shotSelect.value==='BACKSPIN')psSelect.value='0';
- if(shotSelect.value==='BACKSPIN'&&Number(form.elements.namedItem('spin').value)<9)form.elements.namedItem('spin').value='9';
+shotSelect.addEventListener('change',()=>{
+ if(!SHOTS.includes(shotSelect.value))shotSelect.value='DUNK';
+ if(shotSelect.value==='DUNK')psSelect.value='0';
  else if(psSelect.value==='0')psSelect.value='1';
- updateSpecialPS();remember();
+ syncShotButtons();updateSpecialPS();remember();
 });
 psSelect.addEventListener('change',()=>{updateSpecialPS();remember();});
 updateSpecialPS();

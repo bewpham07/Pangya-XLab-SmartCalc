@@ -84,3 +84,10 @@ If the selected configuration produces no valid shot because the model requires 
 - Selecting a historical preset now marks distance as *unconfirmed*. For DUNK, the user must enter/confirm the exact displayed in-game distance by editing the distance field before calculation. Par 4/5 and unverified courses continue to use manual distance.
 - DUNK results explicitly explain that matching vertical ball flight alone does not compensate side wind, cup collision, shot accuracy or PANGYA impact. The interface shows the model's lateral drift in **yards** only as an uncalibrated diagnostic, not PB or usable on-screen aiming.
 - No power estimate is silently changed to match a reported water shot; real XLab shot calibration is still required.
+
+
+## V5.3.7: restored the aim in PB and approximate squares
+- The aim readout was important to the user and was removed in V5.3.5; it is now restored alongside Power.
+- Model signed deviation is computed with the existing Acrisio model: `pb = desvioByDegree(found.desvio, pinYards) / YARDS_TO_PB`; `YARDS_TO_PB=0.2167` is in the preserved vendor source. This is **PB from original simulator**, not an XLab screen calibration.
+- Approximate **classic Pangya** squares are `pb × 0.22`, based on Thai Pangya's legacy instructions at https://thaipangya.blogspot.com/2011/08/thai-pangya.html (640×480 display and specific zoom/alignment). **Do not assume the 0.22 conversion matches XLab at 1920×1080 or different zoom**.
+- Interface explicitly labels directional sign as *model convention*; confirm actual left/right compensation using in-game shot experiments. No aim overlay/pixel alignment is claimed.

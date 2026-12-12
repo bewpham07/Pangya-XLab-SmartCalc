@@ -113,3 +113,10 @@ This version adds weather (clear/rain/snow), lie-ground presets (fairway/tee, li
 - **Ball slope**: signed scalar from the screenshot's ball-slope line, sent to Acrisio as `slope`. The unit is the *source engine's scalar* rather than physical angle or screen grid squares. Left/right sign is **not confirmed** for XLab; verify direction by test hits.
 - **No simulation for rolling/bounce friction, rain accuracy degradation, or automated rough/bunker outcome**. Conditions describe the **surface where the ball currently lies**, not the destination surface after landing.
 - Pangya source comparison: https://pangyaotaku.blogspot.com/2008/09/tomahawk-guide-and-notes.html (rain/snow extra distance); https://pangyaxo.blogspot.com/2014/06/ (rough and lie); https://pangyaxlab.com/guide/en/ (lie, power shots); https://pangya-cc.github.io/ (calculator ground, ball slope). These community sources are historical and are not official XLab numerical equivalences.
+
+
+## V5.4.1 — compact live-play UI
+- One-row fast shot selector (Dunk/Tomahawk/Spike/Cobra), main distance/height/club fields come first, wind immediately after, and historical course/pin data follow.
+- Weather and lie settings remain available in a collapsible section, without altering physics calculations.
+- Desktop result panel stays visible while scrolling; on narrow screens a bottom bar shows the latest Power/AIM with a tap-through to full results.
+- All existing input names, physics code paths, auto-save and calculation formulas are preserved. Mobile controls remain keyboard-accessible with a shot select backed by button controls.

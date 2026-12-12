@@ -1,4 +1,4 @@
-/* V5.4.3: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.4.5: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -143,11 +143,19 @@ function display(rows,attempted,i){
  }
 }
 const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText');
-function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';}
+function clearPowerHelp(){powerHelp.hidden=true;powerHelpText.textContent='';if(useGame280)useGame280.hidden=true;}
+const useGame280=$('#useGame280');
+useGame280.addEventListener('click',()=>{
+ form.elements.namedItem('maxrange').value='280';
+ useGame280.hidden=true;
+ remember();
+ form.requestSubmit();
+});
 function showShotLimit(message){
- powerHelpTitle.textContent='ช็อตนี้ยังไม่มีแรงตีที่ใช้งานได้';
+ powerHelpTitle.textContent='ตรวจระยะไม้และเงื่อนไขช็อต';
  powerHelpText.textContent=message;
  powerHelp.hidden=false;
+ useGame280.hidden=true;
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 const autoCalcToggle=$('#autoCalc');
@@ -339,7 +347,24 @@ form.addEventListener('submit',e=>{
   const more=' · ไม้ '+label(i.club);
   status(result.length?'ผลจำลอง '+i.shot+more+' — ยังไม่ยืนยันการตีลงหลุมใน XLab':'ไม่มีแรงตี 0–100% ที่โมเดลคำนวณได้สำหรับ '+i.shot+more);
   if(!result.length){
-    showShotLimit('โมเดลยังหาคำตอบที่ใช้ได้ในช่วงแรง 0–100% ไม่ได้ โปรดตรวจระยะหลุม ความสูง ทิศลม Spin และระยะอ้างอิงไม้ ไม่มีการบังคับใช้ Power Shot อัตโนมัติ');
+    let diagnostic=null;
+    try{
+      // The upstream solver deliberately returns >100% (up to 130%) as an
+      // unreachable-range diagnostic. Never present this as a playable shot.
+      const p=player(i);
+      diagnostic=find_power(p,CLUB_INFO[i.club],SHOT_TYPE[i.shot],i.powershot,
+        i.adjustedDistance,i.height,i.wind,(360-i.angle)%360,i.ground,i.spin,i.curve,i.slope);
+    }catch{}
+    const required=diagnostic&&Number.isFinite(diagnostic.power)&&diagnostic.power>1
+      ?' · ฟิสิกส์ต้องการแรงประมาณ '+fmt(diagnostic.power*100)+'% ซึ่งเกิน 100%': '';
+    const rangeHint=i.club==='_1W'
+      ?' ตรวจระยะ 1W ที่กรอก: '+fmt(i.maxrange,0)+'y เทียบกับระยะหลุม '+fmt(i.distance,2)+'y และตรวจเลข 1W บนหน้าจอเกมอีกครั้ง'
+      :' ตรวจระยะอ้างอิงไม้และข้อมูลในเกมอีกครั้ง';
+    showShotLimit('หาแรงตี 0–100% ไม่ได้'+required+' ·'+rangeHint);
+    if(i.club==='_1W'&&i.shot==='DUNK'&&i.maxrange===230){
+      powerHelpText.textContent+=' · ภาพเกมที่คุณส่งมาระบุ 1W 280y แต่เว็บยังเป็น 230y';
+      useGame280.hidden=false;
+    }
   }
   remember(false);
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);if(approximatePinUnconfirmed)pinAccuracyWarning.hidden=false;}

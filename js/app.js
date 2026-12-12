@@ -33,7 +33,7 @@ function input(){
  return i;
 }
 function player(i){return {pwr:i.powerSlot, options:{auxpart:i.bonus,mascot:0,card:0,ps_auxpart:0,ps_mascot:0,ps_card:0,total(ps){return this.auxpart+this.mascot+this.card+(ps?this.ps_auxpart+this.ps_mascot+this.ps_card:0)}}};}
-function simulate(i,club,shot,ps){
+function simulate(i,club,shot,ps,diagnostics=false){
  const info=CLUB_INFO[club];
  if(!info||!Object.hasOwn(SHOT_TYPE,shot))return null;
  const p=player(i);
@@ -53,7 +53,8 @@ function simulate(i,club,shot,ps){
  const range=found.power_range;
  const percentage=found.power*100;
  const pb=lateral/YARDS_TO_PB;
- if(![lateral,range,percentage,pb].every(finite)||percentage<=0||percentage>100||range<=0)return null;
+ if(![lateral,range,percentage,pb].every(finite)||percentage<=0||range<=0)return null;
+ if(percentage>100 && !diagnostics)return null;
  // Safety filter: a solution with an implausibly short club range should not be recommended.
  // Conservative heuristic, NOT a validated XLab ball-flight limit.
  if(i.distance > range*(shot==='DUNK'?1.15:1.30))return null;
@@ -68,6 +69,29 @@ function rank(results,i){
 }
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
 const fmt=(v,n=2)=>v.toFixed(n);
+const powerHelp=$('#powerHelp'),powerHelpTitle=$('#powerHelpTitle'),powerHelpText=$('#powerHelpText'),applyPowerHelp=$('#applyPowerHelp');
+let suggestedPowerShot=null;
+function clearPowerHelp(){suggestedPowerShot=null;powerHelp.hidden=true;applyPowerHelp.hidden=true;powerHelpText.textContent='';}
+function showPowerAdvice(i){
+  const trials=[];
+  for(const ps of [0,1,3,2]){
+    try{const r=simulate(i,i.club,i.shot,ps,true);if(r)trials.push(r);}catch{}
+  }
+  const original=trials.find(x=>x.ps===i.powershot);
+  // Keep selected power shot untouched unless the user explicitly accepts the alternative.
+  const alternative=trials.find(x=>x.ps!==i.powershot && x.power<=100);
+  if(original && original.power>100){
+    powerHelpTitle.textContent='ช็อตนี้ต้องใช้แรงมากกว่า 100%';
+    powerHelpText.textContent=i.shot+' / '+label(i.club)+' / '+['ปกติ','1PS','2PS','Item +15'][i.powershot]+' ต้องใช้ประมาณ '+fmt(original.power)+'% (เกิน 100%)'+(alternative?' · ลอง '+['ปกติ','1PS','2PS','Item +15'][alternative.ps]+' ≈ '+fmt(alternative.power)+'%':'');
+  }else{
+    powerHelpTitle.textContent='ไม่พบช็อตที่ใช้ค่าปัจจุบันได้';
+    powerHelpText.textContent=alternative?'พบตัวเลือกอื่นที่คำนวณได้: '+['ปกติ','1PS','2PS','Item +15'][alternative.ps]+' ≈ '+fmt(alternative.power)+'%':'โมเดลไม่พบคำตอบที่รองรับ โปรดตรวจระยะ ความสูง และค่าไม้';
+  }
+  powerHelp.hidden=false;
+  if(alternative){suggestedPowerShot=alternative.ps;applyPowerHelp.hidden=false;applyPowerHelp.textContent='เปลี่ยนเป็น '+['ปกติ','1 Power Shot','2 Power Shot','Item +15'][alternative.ps]+' แล้วคำนวณ';}
+  else{applyPowerHelp.hidden=true;}
+}
+applyPowerHelp.addEventListener('click',()=>{if(suggestedPowerShot===null)return;form.elements.namedItem('powershot').value=String(suggestedPowerShot);remember();form.requestSubmit();});
 function display(rows,attempted,i){
  if(!rows.length){
   $('#powerResult').textContent='—';
@@ -172,10 +196,11 @@ $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{
+  clearPowerHelp();
   status('กำลังคำนวณท่าตีที่เลือก…');const i=input(),clubs=candidates(i),result=[];let attempted=0,fail=0;
   for(const club of clubs){
    const type=CLUB_INFO[club]?.type;
@@ -190,9 +215,10 @@ form.addEventListener('submit',e=>{
    }
   }
   rank(result,i);display(result,attempted,i);
+  if(!result.length && i.powershot!=='auto' && CLUB_INFO[i.club]?.type!==CLUB_TYPE.PT)showPowerAdvice(i);
   const more=' · ไม้ '+label(i.club);
-  status(result.length?'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)':'ไม่พบคำตอบสำหรับ '+i.shot+more+' · ลองเปลี่ยนระยะ ไม้ หรือ Power Shot');
+  status(result.length?'คำนวณ '+i.shot+' สำเร็จ'+more+' (ยังไม่สอบเทียบ)':'ช็อตที่เลือกยังคำนวณไม่ได้'+more+' · ดูคำแนะนำ Power Shot ด้านล่าง');
   remember();
- }catch(err){display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}
+ }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);}
 });
 })();

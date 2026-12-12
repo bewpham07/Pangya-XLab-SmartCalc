@@ -75,3 +75,13 @@
 /* V5.3.6: warn on historical, rounded hole-pin data for Dunk. */
 .pinAccuracyWarning{margin-top:12px;background:#30271a;border:1px solid #a98145;border-radius:9px;padding:10px 12px;color:#ffe0a0;font-size:.79rem;line-height:1.55}
 .pinAccuracyWarning[hidden]{display:none}
+
+/* V5.3.7: restore model PB and classic square approximation, clearly distinguished */
+.aimDetail{margin-top:12px;padding:14px;background:#0d2030;border:1px solid #305e70;border-radius:11px}
+.aimDetail[hidden]{display:none}
+.aimColumns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aimColumns>div{display:flex;flex-direction:column;gap:6px}
+.aimColumns span{color:#9cbccc;font-size:.74rem}
+.aimColumns strong{color:#f7d38a;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.aimDetail p{margin:11px 0 0;font-size:.73rem;line-height:1.6;color:#a3b9ca}
+@media(max-width:480px){.aimColumns strong{font-size:1.1rem}.metricGrid .metric strong{font-size:1.4rem}}

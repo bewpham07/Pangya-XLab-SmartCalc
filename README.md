@@ -1,10 +1,10 @@
-# Pangya XLab SmartCalc — V5.1 Multi-Club Edition
+# Pangya XLab SmartCalc — V5.2 Multi-Club Edition
 
 Static website (HTML/CSS/JS) deployable to GitHub Pages. Original **Acrisio Smart Calculator** is preserved in `vendor/acrisio-smart-calculator.js`, under its MIT license in `LICENSE-Acrisio.txt`.
 
 Live site: https://bewpham07.github.io/Pangya-XLab-SmartCalc/
 
-## V5.1 Features
+## V5.2 Features
 
 - **15 original model club definitions:** 1W, 2W, 3W, 2I–9I, PW, SW, PT1 and PT2. Putter appears in the club selector but **putting is not supported by the flight-shot solver**; no fake putt advice is generated.
 - **Four original model shot types:** DUNK, TOMAHAWK, SPIKE, COBRA.
@@ -15,6 +15,23 @@ Live site: https://bewpham07.github.io/Pangya-XLab-SmartCalc/
 - Score remaining solutions based on closeness to 85% Power, deviation, shot simplicity and power-shot count. **Ranking is a convenience heuristic, not a demonstrated probability of hole-in-one.**
 - Up to 30 matching solutions displayed; all valid candidates considered during ranking.
 - Persist UI settings in browser Local Storage.
+
+## Course and hole selection (V5.2)
+
+- Select course and hole 1–18. The selected hole displays its **Par** where verified.
+- Verified historical **Blue Lagoon** par list and three possible pin presets for Par 3 holes 2, 6, 10 and 16 from Pangya Wiki front/back 9 pages.
+- Verified historical **Shining Sand** par list. Par 3 holes 2 and 6 have distance-only presets; source **does not include elevation**.
+- Other courses' holes show **Par unknown** until verified; the user can explicitly select Par 3, 4 or 5, and must supply the actual distance/elevation manually.
+- **Only historical Par 3** positions offer a preset dropdown. For Par 4/5, changing the hole clears distance and elevation so the user can enter the *remaining* yardage and elevation manually.
+- Original Pangya Wiki values can differ from Pangya XLab's current map, pin positions, season or game physics; always cross-check the live distance and elevation. **Do not treat source yardages as exact live XLab values**.
+- Wind compass is draggable with mouse or touch, keyboard arrows supported; angle numeric field and step buttons remain available.
+- Hole data module `js/hole-data.js` includes per-course source URLs.
+
+References:
+- https://pangya.wiki/wiki/Blue_Lagoon_Front_9
+- https://pangya.wiki/wiki/Blue_Lagoon_Back_9
+- https://pangya.wiki/wiki/Shining_Sand
+- https://pangya.wiki/wiki/Shining_Sand_Front_9
 
 ## Important limitations
 

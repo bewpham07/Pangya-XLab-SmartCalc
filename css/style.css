@@ -64,3 +64,6 @@
 .powerHelp p{font-size:.81rem;margin:8px 0 12px;color:#f1d8aa}
 .powerHelpButton{width:100%;background:#167f79;border:1px solid #38b4a7;border-radius:9px;padding:11px 12px;color:#fff;font-weight:750}
 .powerHelpButton:hover{background:#1a9990}
+
+/* V5.3.4: near-limit simulator results are not silently dropped */
+.overPower{color:#ffc86e!important}

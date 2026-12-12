@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.4.3</title><link rel="stylesheet" href="./css/style.css?v=5.4.3">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.4.3"></script>
-<script defer src="./js/hole-data.js?v=5.4.3"></script>
-<script defer src="./js/app.js?v=5.4.3"></script>
+<title>Pangya XLab SmartCalc V5.4.4</title><link rel="stylesheet" href="./css/style.css?v=5.4.4">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.4.4"></script>
+<script defer src="./js/hole-data.js?v=5.4.4"></script>
+<script defer src="./js/app.js?v=5.4.4"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.4.3 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.4.4 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par อ้างอิง Pangya Wiki รุ่นเดิม ไม่ใช่ข้อมูล XLab สด ตรวจระยะธงทศนิยมและความสูงจากเกมทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
@@ -21,26 +21,26 @@
 <div class="windRow" id="windSection">
 <div class="windDial"><div class="dialFace" id="windDial" role="slider" tabindex="0" aria-label="หมุนลูกศรทิศลม" aria-valuemin="0" aria-valuemax="359" aria-valuenow="326" title="ลากลูกศรหรือจุดใดบนวงกลมเพื่อเปลี่ยนทิศลม"><svg class="windGauge" viewBox="0 0 220 220" aria-hidden="true">
 <defs>
-<radialGradient id="xlabDialBrown" cx="46%" cy="38%" r="68%"><stop offset="0%" stop-color="#63442a"/><stop offset="52%" stop-color="#38291d"/><stop offset="100%" stop-color="#18130f"/></radialGradient>
-<linearGradient id="xlabMetalRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f8fa"/><stop offset="25%" stop-color="#a9b7c1"/><stop offset="52%" stop-color="#eaf1f6"/><stop offset="80%" stop-color="#768993"/><stop offset="100%" stop-color="#c9d6de"/></linearGradient>
+<radialGradient id="xlabGoldBg" cx="37%" cy="25%" r="80%"><stop offset="0" stop-color="#9a7920"/><stop offset="1" stop-color="#795911"/></radialGradient>
+<radialGradient id="xlabDialDark" cx="39%" cy="32%" r="78%"><stop offset="0" stop-color="#3b311b"/><stop offset=".65" stop-color="#29210f"/><stop offset="1" stop-color="#1d1a11"/></radialGradient>
+<linearGradient id="xlabMetalRim" x1=".18" y1=".06" x2=".88" y2=".96"><stop offset="0" stop-color="#fff"/><stop offset=".21" stop-color="#e3e7ea"/><stop offset=".47" stop-color="#9ca0a4"/><stop offset=".73" stop-color="#d7dadd"/><stop offset="1" stop-color="#666b70"/></linearGradient>
 </defs>
-<circle cx="110" cy="110" r="104" fill="#06090d" stroke="#121920" stroke-width="2"/>
-<circle cx="110" cy="110" r="99" fill="#18212a" stroke="url(#xlabMetalRim)" stroke-width="7"/>
-<circle cx="110" cy="110" r="90" fill="#10151b" stroke="#5b6f7b" stroke-width="2"/>
-<circle cx="110" cy="110" r="80" fill="url(#xlabDialBrown)" stroke="#090c0e" stroke-width="2"/>
-<circle cx="110" cy="110" r="76" fill="none" stroke="#947457" stroke-opacity=".25" stroke-width="1"/>
-<circle cx="110" cy="13" r="3.5" fill="#f6fafc"/>
-<circle cx="207" cy="110" r="3.5" fill="#f6fafc"/>
-<circle cx="110" cy="207" r="3.5" fill="#f6fafc"/>
-<circle cx="13" cy="110" r="3.5" fill="#f6fafc"/>
+<circle cx="110" cy="110" r="108" fill="url(#xlabGoldBg)"/>
+<circle cx="110" cy="110" r="105" fill="#141516"/>
+<circle cx="110" cy="110" r="100" fill="url(#xlabMetalRim)" stroke="#f1f3f5" stroke-width="2"/>
+<circle cx="110" cy="110" r="84" fill="#151515" stroke="#626568" stroke-width="2.6"/>
+<circle cx="110" cy="110" r="80" fill="url(#xlabDialDark)"/>
+<circle cx="110" cy="13" r="3.6" fill="#383a3c"/>
+<circle cx="207" cy="110" r="3.6" fill="#383a3c"/>
+<circle cx="110" cy="207" r="3.6" fill="#383a3c"/>
+<circle cx="13" cy="110" r="3.6" fill="#383a3c"/>
 </svg>
 <div id="arrow" class="gameArrow" aria-hidden="true">
 <svg viewBox="0 0 120 120" aria-hidden="true">
-<defs><linearGradient id="xlabArrowMain" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5ae0ff"/><stop offset="33%" stop-color="#20aaff"/><stop offset="67%" stop-color="#087dcf"/><stop offset="100%" stop-color="#05518f"/></linearGradient></defs>
-<path d="M60 8 L102 62 L81 62 L81 108 L39 108 L39 62 L18 62 Z" fill="#03080c" opacity=".75" transform="translate(3 4)"/>
-<path d="M60 8 L102 62 L81 62 L81 108 L39 108 L39 62 L18 62 Z" fill="url(#xlabArrowMain)" stroke="#06365b" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M60 11 L60 101 L44 101 L44 58 L25 58 Z" fill="#6bd7ff" opacity=".33"/>
-<path d="M60 11 L95 59 L75 59 L75 103 L60 103 Z" fill="#003e7b" opacity=".23"/>
+<defs><linearGradient id="xlabArrowMain" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0" stop-color="#31c5f8"/><stop offset=".45" stop-color="#15aaf0"/><stop offset="1" stop-color="#0564b2"/></linearGradient></defs>
+<path d="M60 5 L107 65 L82 61 L84 111 L36 111 L38 61 L13 65 Z" fill="#030f1c" opacity=".42" transform="translate(2 3)"/>
+<path d="M60 5 L107 65 L82 61 L84 111 L36 111 L38 61 L13 65 Z" fill="url(#xlabArrowMain)" stroke="#065eaa" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M59 11 L25 58 L44 54 L42 103 L60 104 Z" fill="#61d5ff" opacity=".24"/>
 </svg></div><span id="windDialSpeed" class="windDialSpeed">9m</span></div><div class="dialCaption"><strong id="angleRead">326°</strong><span>ลากลูกศรเพื่อหมุน</span></div></div>
 <div class="windControls">
 <label for="wind">ความเร็วลม (m/s)</label><div class="inputUnit"><input id="wind" name="wind" type="number" min="0" max="20" step="0.1" value="9" required><span>m/s</span></div>

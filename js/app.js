@@ -218,8 +218,8 @@ function display(rows,attempted,i){
   conditionResult.hidden=false;
   $('#shotDetail').textContent='Backspin 0PS · Power เป็นค่าประมาณจากสูตร Pangya รุ่นเก่า ไม่ใช่จุดหยุดของลูก';
   powerHelpTitle.textContent='Backspin: ให้ลูกตกเลยหลุมแล้วหมุนกลับ';
-  powerHelpText.textContent='ประมาณเป้าหมายจุดตก '+fmt(r.targetYards,1)+
-   ' yd (รวมความสูง/ลมจากสูตรอ้างอิง) · ยังไม่ได้จำลองการกระดอน/ย้อนกลับหลังตกพื้น '+
+  powerHelpText.textContent='ระยะชดเชยสำหรับประเมิน Power '+fmt(r.targetYards,1)+
+   ' yd (ไม่ใช่จุดตกจริง; รวมความสูงและลมจากสูตรอ้างอิง) · ยังไม่ได้จำลองการกระดอน/ย้อนกลับหลังตกพื้น '+
    'ควรทดลองกับพื้นหลังหลุมที่ปลอดภัย และปรับค่าจากการตีจริง';
   powerHelp.hidden=false;
   return;

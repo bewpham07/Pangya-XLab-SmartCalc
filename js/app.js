@@ -1,4 +1,4 @@
-/* V5.3.6: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.4.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Not calibrated to XLab: do not use displayed PB as physical grid units.
  */
 (() => {
@@ -11,6 +11,7 @@ const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA'];
 const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon','Blue Water','Sepia Wind','Wind Hill','Wiz Wiz','West Wiz','Blue Moon','Silvia Cannon','Ice Cannon','White Wiz','Shining Sand','Pink Wind','Deep Inferno','Ice Spa','Lost Seaway','Eastern Valley','Ice Inferno','Wiz City','Abbot Mine','Mystic Ruins','Grand Zodiac'];
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
 for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(window.XLAB_HOLE_DATA?.[c]?' · มีข้อมูลหลุม':' · รอข้อมูล');$('#course').append(op);}
+const LIE_GROUND={fairway:100,rough95:95,rough90:90,bunker80:80};
 const defaultValues=Object.fromEntries(new FormData(form));
 const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage'),holeSource=$('#holeSource'),pinAccuracyWarning=$('#pinAccuracyWarning');
 let approximatePinUnconfirmed=false;
@@ -25,7 +26,11 @@ function input(){
  const raw=Object.fromEntries(new FormData(form));
  const i={club:raw.club,course:raw.course,shot:raw.shot};
  if(!SHOTS.includes(i.shot))throw Error('ท่าตีที่เลือกไม่ถูกต้อง');
- for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60]])i[name]=readNumber(raw,name,min,max);
+ for(const [name,min,max] of [['wind',0,20],['angle',0,359],['distance',.01,999],['height',-100,100],['maxrange',180,400],['ground',1,100],['slope',-100,100],['spin',-30,30],['curve',-30,30],['bonus',-20,60],['weatherAdjust',-20,20]])i[name]=readNumber(raw,name,min,max);
+ i.weather=['clear','rain','snow'].includes(raw.weather)?raw.weather:'clear';
+ i.lie=Object.hasOwn(LIE_GROUND,raw.lie)?raw.lie:'custom';
+ i.adjustedDistance=i.distance+i.weatherAdjust;
+ if(i.adjustedDistance<=0)throw Error('ระยะรวมหลังชดเชยอากาศต้องมากกว่า 0');
  i.powershot=[0,1,2,3].includes(Number(raw.powershot))?Number(raw.powershot):0;
  // A special shot consumes at least one PS gauge. Never run it as 0PS.
  if(i.shot!=='DUNK' && i.powershot===0)i.powershot=1;
@@ -40,19 +45,19 @@ function simulate(i,club,shot,ps){
  const info=CLUB_INFO[club];
  if(!info||!Object.hasOwn(SHOT_TYPE,shot))return null;
  const p=player(i);
- const args=[p,info,SHOT_TYPE[shot],ps,i.distance,i.height,i.wind,(360-i.angle)%360,i.ground,i.spin,i.curve,i.slope];
+ const args=[p,info,SHOT_TYPE[shot],ps,i.adjustedDistance,i.height,i.wind,(360-i.angle)%360,i.ground,i.spin,i.curve,i.slope];
  let found=find_power(...args);
  if(!found||found.power===-1)return null;
  let converged=false;
  for(let j=0;j<35;j++){
-   const next=find_power(...args,Math.atan2(found.desvio*1.5,i.distance),found.power);
+   const next=find_power(...args,Math.atan2(found.desvio*1.5,i.adjustedDistance),found.power);
    if(!next||next.power===-1)return null;
    const delta=Math.abs(next.desvio-found.desvio);
    found=next;
    if(delta<.05){converged=true;break;}
  }
  if(!converged)return null;
- const lateral=desvioByDegree(found.desvio,i.distance);
+ const lateral=desvioByDegree(found.desvio,i.adjustedDistance);
  const range=found.power_range;
  const percentage=found.power*100;
  const pb=lateral/YARDS_TO_PB;
@@ -60,7 +65,7 @@ function simulate(i,club,shot,ps){
  // The original solver may return >100% for diagnostic purposes: not a playable shot.
  // Safety filter: a solution with an implausibly short club range should not be recommended.
  // Conservative heuristic, NOT a validated XLab ball-flight limit.
- if(i.distance > range*(shot==='DUNK'?1.15:1.30))return null;
+ if(i.adjustedDistance > range*(shot==='DUNK'?1.15:1.30))return null;
  return {club,shot,ps,power:percentage,aim:lateral,pb,range,nominal:range*found.power};
 }
 function candidates(i){return [i.club];}
@@ -83,6 +88,7 @@ function display(rows,attempted,i){
   $('#pbResult').textContent='—';
   $('#squareResult').textContent='—';
   $('#aimDetail').hidden=true;
+  $('#conditionResult').hidden=true;
   $('#bestShot').textContent='—';
   $('#shotDetail').textContent='ไม่พบแรงตีที่ใช้ได้สำหรับค่าที่เลือก';
   return;
@@ -105,6 +111,9 @@ function display(rows,attempted,i){
  $('#pbResult').textContent=(pb>=0?'+':'')+fmt(pb)+' PB';
  $('#squareResult').textContent=(squares>=0?'+':'')+fmt(squares)+' ช่อง';
  $('#aimDetail').hidden=false;
+ const conditionResult=$('#conditionResult');
+ conditionResult.textContent='อากาศ '+({clear:'ปกติ',rain:'ฝน',snow:'หิมะ'}[i.weather])+' · '+fmt(i.ground,1)+'% Ground'+(i.lie==='custom'?' (กรอกเอง)':' (ตัวอย่าง)')+' · Slope '+fmt(i.slope,1)+' · ชดเชยอากาศ '+(i.weatherAdjust>=0?'+':'')+fmt(i.weatherAdjust,1)+' yd';
+ conditionResult.hidden=false;
  $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ยังไม่ได้สอบเทียบกับ XLab');
  if(r.shot==='DUNK'){
    powerHelpTitle.textContent='Dunk: ต้องสอบเทียบไลน์เล็ง';
@@ -208,6 +217,31 @@ windDial.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setAngle(Number(form.elements.namedItem('angle').value)-1);}
 });
 
+const weatherSelect=form.elements.namedItem('weather'),lieSelect=form.elements.namedItem('lie'),groundInput=form.elements.namedItem('ground'),slopeInput=form.elements.namedItem('slope'),weatherAdjustInput=form.elements.namedItem('weatherAdjust');
+function renderConditionsHint(){
+ $('#conditionsHint').textContent=(weatherSelect.value==='clear'?'อากาศปกติ ไม่เพิ่มระยะโดยค่าเริ่มต้น':'ฝน/หิมะ: เพิ่มระยะอ้างอิง ~2 yd ตามคู่มือ Pangya รุ่นเก่า (แก้ค่าได้); ไม่ใช่ค่ารับรองของ XLab')+
+  ' · Ground '+groundInput.value+'% ส่งเข้า Engine; Slope '+slopeInput.value+' ส่งเป็นค่าเอียง ไม่ใช่จำนวนช่องเล็ง';
+}
+weatherSelect.addEventListener('change',()=>{
+ weatherAdjustInput.value=weatherSelect.value==='clear'?'0':'2';
+ renderConditionsHint();remember();
+});
+lieSelect.addEventListener('change',()=>{
+ if(Object.hasOwn(LIE_GROUND,lieSelect.value))groundInput.value=String(LIE_GROUND[lieSelect.value]);
+ renderConditionsHint();remember();
+});
+groundInput.addEventListener('input',()=>{
+ if(lieSelect.value!=='custom'&&Number(groundInput.value)!==LIE_GROUND[lieSelect.value])lieSelect.value='custom';
+ renderConditionsHint();remember();
+});
+slopeInput.addEventListener('input',()=>{renderConditionsHint();remember();});
+weatherAdjustInput.addEventListener('input',()=>{renderConditionsHint();remember();});
+document.querySelectorAll('[data-slope]').forEach(btn=>btn.addEventListener('click',()=>{
+ const n=Number(btn.dataset.slope);
+ slopeInput.value=String(n===0?0:Math.round((Number(slopeInput.value)+n)*10)/10);
+ renderConditionsHint();remember();
+}));
+renderConditionsHint();
 const shotSelect=form.elements.namedItem('shot'),psSelect=form.elements.namedItem('powershot');
 function updateSpecialPS(){
  const special=shotSelect.value!=='DUNK';
@@ -229,7 +263,7 @@ $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',()=>{remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;clearPowerHelp();for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();updateSpecialPS();renderConditionsHint();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{

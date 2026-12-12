@@ -1,5 +1,5 @@
 /* V5.4.6: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
- * Not calibrated to XLab: do not use displayed PB as physical grid units.
+ * Aim/PB outputs are illustrative model values.
  */
 (() => {
 'use strict';
@@ -7,7 +7,7 @@ const $ = s=>document.querySelector(s);
 const form=$('#form');
 const CLUBS=[['_1W','1W'],['_2W','2W'],['_3W','3W'],['_2I','2I'],['_3I','3I'],['_4I','4I'],['_5I','5I'],['_6I','6I'],['_7I','7I'],['_8I','8I'],['_9I','9I'],['PW','PW'],['SW','SW'],['PT1','PT1'],['PT2','PT2']];
 const SHOTS=['DUNK','TOMAHAWK','SPIKE','COBRA'];
-// Course names grounded in Pangya XLab official course gallery; no invented per-hole yardages.
+// Course names grounded in Pangya Pangya official course gallery; no invented per-hole yardages.
 const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon','Blue Water','Sepia Wind','Wind Hill','Wiz Wiz','West Wiz','Blue Moon','Silvia Cannon','Ice Cannon','White Wiz','Shining Sand','Pink Wind','Deep Inferno','Ice Spa','Lost Seaway','Eastern Valley','Ice Inferno','Wiz City','Abbot Mine','Mystic Ruins','Grand Zodiac'];
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
 for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c+(()=>{const entry=window.XLAB_HOLE_DATA?.[c];if(!entry)return ' · ยังไม่มีตาราง Par';return ' · Par '+entry.par.filter(n=>[3,4,5].includes(n)).length+'/18 (Pangya เดิม)';})();$('#course').append(op);}
@@ -132,7 +132,7 @@ function simulate(i,club,shot,ps){
  if(![lateral,range,percentage,pb].every(finite)||percentage<=0||percentage>100||range<=0)return null;
  // The original solver may return >100% for diagnostic purposes: not a playable shot.
  // Safety filter: a solution with an implausibly short club range should not be recommended.
- // Conservative heuristic, NOT a validated XLab ball-flight limit.
+ // Conservative heuristic, NOT a validated Pangya ball-flight limit.
  if(i.adjustedDistance > range*(shot==='DUNK'?1.15:1.30))return null;
  return {club,shot,ps,power:percentage,aim:lateral,pb,range,nominal:range*found.power};
 }
@@ -171,7 +171,7 @@ function display(rows,attempted,i){
  $('#powerYardBasis').textContent=fmt(r.power)+'% × เกจ '+fmt(r.range,1)+' yd';
  $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
- // Acrisio's signed lateral result is the model compensation, not a validated XLab HUD scale.
+ // Acrisio's signed lateral result is the model compensation, not a validated Pangya HUD scale.
  const pb=r.pb;
  const squares=pb*0.22; // Sourced historic Pangya 640x480, max zoom method.
  const direction=Math.abs(pb)<0.005?'ตรงกลาง (โมเดล)':(pb<0?'ซ้าย (ตามสัญลักษณ์โมเดล)':'ขวา (ตามสัญลักษณ์โมเดล)');
@@ -184,9 +184,9 @@ function display(rows,attempted,i){
  const conditionResult=$('#conditionResult');
  conditionResult.textContent='อากาศ '+({clear:'ปกติ',rain:'ฝน',snow:'หิมะ'}[i.weather])+' · '+fmt(i.ground,1)+'% Ground'+(i.lie==='custom'?' (กรอกเอง)':' (ตัวอย่าง)')+' · Slope '+fmt(i.slope,1)+' · ชดเชยอากาศ '+(i.weatherAdjust>=0?'+':'')+fmt(i.weatherAdjust,1)+' yd';
  conditionResult.hidden=false;
- $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ยังไม่ได้สอบเทียบกับเกมจริง');
+ $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ตรวจแรงและทิศเล็งกับการตีจริง');
  if(r.shot==='DUNK'){
-   powerHelpTitle.textContent='Dunk: ต้องสอบเทียบไลน์เล็ง';
+   powerHelpTitle.textContent='Dunk: ตรวจทิศทางการเล็ง';
    powerHelpText.textContent='ระยะ '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · เบี่ยงในโมเดล '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง · ลาย PB และช่องเป็นค่าประมาณของระบบเก่า ต้องตรวจทิศและจำนวนช่องกับเกมจริงก่อน';
    powerHelp.hidden=false;
  }

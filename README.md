@@ -163,3 +163,9 @@ The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -
 - Consolidated the five visual Lie/Slope preset cards, surface dropdown, editable Ground %, editable Slope, and ± slope adjustment buttons in one visible panel. Removed the formerly duplicated numeric Ground/Slope inputs from the basic input grid and moved their original DOM elements into the visual Lie panel (no duplicate names or IDs).
 - Advanced accordion now concerns weather (clear/rain/snow) and optional yard adjustment only. Existing field names and hooks remain intact, preserving Auto CAL, local storage, error focus and original Acrisio physics.
 - Ground % manual override continues to work for Rough and Bunker regardless of illustrative preset percentages; ball tilt can coexist with either surface.
+
+
+## V5.4.9 — organize every input by category
+- Grouped all existing inputs into six coherent panels: (1) shot / Power Shot / Spin / Curve, (2) exact distance / elevation / club / 1W yard, (3) wind speed and angle with game dial, (4) visual ball lie plus editable Ground % / Slope, (5) rain/snow and weather adjustment, (6) course, hole, Par and historical pins. No duplicate form fields.
+- Moved Spin / Curve out of the distance grid into the shot-control panel. Form names and control IDs remain unchanged; the Acrisio engine, Auto CAL, persistence, weather and field validation handlers remain intact.
+- Weather stays expandable; panels share consistent headers and spacing for fast use alongside the game.

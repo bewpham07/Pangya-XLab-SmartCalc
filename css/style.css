@@ -258,3 +258,8 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .courseCategory #courseSection{padding:0}
 .courseCategory .holePanel{margin-top:12px}
 @media(max-width:540px){.calcCategory{padding:12px}.windCategory #windSection{grid-template-columns:1fr}.shotCategory .extraInputs{grid-template-columns:1fr}.calcCategoryHeader small{font-size:.68rem}}
+
+/* V5.5.0: Dunk 100% crossing-range diagnostic */
+.dunkRangeHint{margin-top:11px;border:1px solid #366f8b;border-radius:8px;padding:11px 12px;background:#123342;color:#d1eafa;font-size:.8rem;line-height:1.7}
+.dunkRangeHint[hidden],#tryOnePS[hidden]{display:none!important}
+#tryOnePS{display:block;margin-top:12px;border-color:#6ac6ad;background:#115c57;color:#edfff7;font-size:.84rem;font-weight:800;min-height:42px}

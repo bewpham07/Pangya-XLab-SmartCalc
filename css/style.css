@@ -71,3 +71,7 @@
 /* V5.3.5: show only model power, hide uncalibrated aiming figures */
 .metricGridSingle{grid-template-columns:minmax(0,1fr)}
 .metricGridSingle .metric strong{font-size:2.35rem}
+
+/* V5.3.6: warn on historical, rounded hole-pin data for Dunk. */
+.pinAccuracyWarning{margin-top:12px;background:#30271a;border:1px solid #a98145;border-radius:9px;padding:10px 12px;color:#ffe0a0;font-size:.79rem;line-height:1.55}
+.pinAccuracyWarning[hidden]{display:none}

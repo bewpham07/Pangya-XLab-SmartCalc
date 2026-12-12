@@ -12,6 +12,7 @@ const COURSES=['ไม่ระบุสนาม','Desert Bones','Blue Lagoon',
 for(const [value,label] of CLUBS){const op=document.createElement('option');op.value=value;op.textContent=label;$('#club').append(op);}
 for(const c of COURSES){const op=document.createElement('option');op.value=c;op.textContent=c;$('#course').append(op);}
 const defaultValues=Object.fromEntries(new FormData(form));
+const holeSelect=$('#hole'),parSelect=$('#par'),pinSelect=$('#pin'),pinGroup=$('#pinGroup'),holeMessage=$('#holeMessage');
 const finite=Number.isFinite;
 function readNumber(raw,key,min,max) {
  if(raw[key]===''||raw[key]==null)throw Error('กรุณาระบุ '+key);
@@ -82,14 +83,92 @@ function display(rows,attempted,i){
 }
 function status(message,error=false){$('#status').textContent=message;$('#status').classList.toggle('error',error);}
 function remember(){try{localStorage.setItem('xlab-smartcalc-v51',JSON.stringify(Object.fromEntries(new FormData(form))));}catch{}}
-function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+(a-90)+'deg)';$('#angleSlider').value=Math.round(a);}}
+function compass(){const a=Number(form.elements.namedItem('angle').value);if(finite(a)){$('#angleRead').textContent=a+'°';$('#arrow').style.transform='translate(-50%,-50%) rotate('+(a-90)+'deg)';$('#angleSlider').value=Math.round(a);const dial=$('#windDial');if(dial)dial.setAttribute('aria-valuenow',String(a));}}
 try{const s=JSON.parse(localStorage.getItem('xlab-smartcalc-v51')||'null');if(s&&typeof s==='object'){for(const [k,v] of Object.entries(s)){const el=form.elements.namedItem(k);if(el&&v!==null)el.value=String(v);}}}catch{}
+renderHole({keepInputs:true});
+
+function initHoleList(){
+ holeSelect.replaceChildren();
+ holeSelect.add(new Option('เลือกหลุม',''));
+ for(let i=1;i<=18;i++)holeSelect.add(new Option('หลุม '+i,String(i)));
+}
+function renderHole({keepInputs=false}={}){
+ const course=$('#course').value,hole=Number(holeSelect.value);
+ const db=window.XLAB_HOLE_DATA?.[course],record=hole&&db?db.par[hole-1]:null;
+ const confirmedPar=record===3||record===4||record===5;
+ if(!keepInputs)parSelect.value=confirmedPar?String(record):'unknown';
+ const par=Number(parSelect.value);
+ const pins=par===3&&record===3?db?.pins?.[hole]:null;
+ pinSelect.replaceChildren();pinSelect.add(new Option('ไม่ใช้ค่าจากฐานข้อมูล',''));
+ pinGroup.hidden=!pins?.length;
+ if(pins?.length){
+  pins.forEach(([distance,height],idx)=>pinSelect.add(new Option('ธง '+(idx+1)+' · '+distance+' yd'+(height!==null?' · '+(height>0?'+':'')+height+' m':' · ไม่ทราบความสูง'),String(idx))));
+ }
+ if(!hole){holeMessage.textContent='เลือกหลุม 1–18 เพื่อดู Par และตัวเลือกข้อมูลธง';return;}
+ if(!confirmedPar){
+  holeMessage.textContent='หลุม '+hole+' · ยังไม่มีข้อมูล Par ที่ยืนยันสำหรับสนามนี้ กรุณาเลือก Par และกรอกระยะ/ความสูงจากเกม';
+ }else if(record===3){
+  holeMessage.textContent='หลุม '+hole+' · Par 3'+(pins?.length?' · มีตัวเลือกธงอ้างอิง '+pins.length+' ตำแหน่ง':' · ยังไม่มีระยะธงที่ยืนยัน กรุณากรอกเอง');
+ }else{
+  holeMessage.textContent='หลุม '+hole+' · Par '+record+' · ไม่เติมระยะอัตโนมัติ ให้กรอกระยะที่เหลือและความสูงจากเกมเอง';
+ }
+}
+function applyPin(){
+ const course=$('#course').value,hole=Number(holeSelect.value),index=pinSelect.value;
+ if(index==='')return;
+ const pins=window.XLAB_HOLE_DATA?.[course]?.pins?.[hole];
+ if(!pins||!Number.isInteger(Number(index))||!pins[Number(index)])return;
+ const [distance,height]=pins[Number(index)];
+ form.elements.namedItem('distance').value=String(distance);
+ if(height!==null)form.elements.namedItem('height').value=String(height);
+ else form.elements.namedItem('height').value='';
+ holeMessage.textContent='โหลดระยะจากข้อมูลอ้างอิงแล้ว กรุณาตรวจเลขทศนิยมระยะและความสูงในเกม XLab ก่อนคำนวณ';
+ remember();
+}
+function changedHole(){
+ // Clear stale input from previous hole, especially for Par 4/5.
+ form.elements.namedItem('distance').value='';
+ form.elements.namedItem('height').value='';
+ renderHole();remember();
+}
+initHoleList();
+$('#course').addEventListener('change',changedHole);
+holeSelect.addEventListener('change',changedHole);
+parSelect.addEventListener('change',()=>{renderHole({keepInputs:true});remember();});
+pinSelect.addEventListener('change',applyPin);
+const windDial=$('#windDial');
+function setAngle(next){
+ const n=((Math.round(next)%360)+360)%360;
+ form.elements.namedItem('angle').value=String(n);
+ compass();remember();
+}
+function dialPoint(e){
+ const box=windDial.getBoundingClientRect(),x=e.clientX-box.left-box.width/2,y=e.clientY-box.top-box.height/2;
+ if(Math.hypot(x,y)<12)return;
+ setAngle(Math.atan2(x,-y)*180/Math.PI);
+}
+let activePointer=null;
+windDial.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary)return;
+ activePointer=e.pointerId;
+ windDial.setPointerCapture?.(e.pointerId);
+ dialPoint(e);
+});
+windDial.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)dialPoint(e);});
+const endPointer=e=>{if(e.pointerId===activePointer)activePointer=null;};
+windDial.addEventListener('pointerup',endPointer);
+windDial.addEventListener('pointercancel',endPointer);
+windDial.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setAngle(Number(form.elements.namedItem('angle').value)+1);}
+ if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setAngle(Number(form.elements.namedItem('angle').value)-1);}
+});
+
 compass();
 $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').value=e.target.value;compass();remember();});
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 form.addEventListener('input',remember);form.addEventListener('change',remember);
-$('#reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
+$('#reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defaultValues)){const el=form.elements.namedItem(k);if(el)el.value=v;}renderHole();compass();remember();display([],0,{});status('คืนค่าเริ่มต้นแล้ว');});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  try{

@@ -8,12 +8,12 @@ Live site: https://bewpham07.github.io/Pangya-XLab-SmartCalc/
 
 - **15 original model club definitions:** 1W, 2W, 3W, 2I–9I, PW, SW, PT1 and PT2. Putter appears in the club selector but **putting is not supported by the flight-shot solver**; no fake putt advice is generated.
 - **Four original model shot types:** DUNK, TOMAHAWK, SPIKE, COBRA.
-- Compare up to 13 flight clubs × 4 shot types × 4 power-shot types (normal, 1PS, 2PS, item +15), optionally restricting to one selected club.
+- Select exactly one shot type (DUNK, TOMAHAWK, SPIKE, or COBRA) and calculate it. Optionally search across 13 flight clubs and four Power Shot settings to find a supported result. There is no shot-comparison table.
 - Shot input: distance, elevation, wind, angle, ground, spin, curve, slope, player's displayed 1W normal range, and equipment yardage bonus.
 - 22 named course options plus unspecified, drawn from the [official XLab course gallery](https://pangyaxlab.com/en/). **Course selection labels the shot context only; no fabricated course, hole, or tee-specific distances or hazards are used in the physics.** The user types the actual pin distance and elevation.
 - Reject simulation output that fails to converge, returns out-of-range power, or exceeds an *unvalidated conservative* flight distance/range ratio of 1.15 (DUNK) / 1.30 (special).
 - Score remaining solutions based on closeness to 85% Power, deviation, shot simplicity and power-shot count. **Ranking is a convenience heuristic, not a demonstrated probability of hole-in-one.**
-- Up to 30 matching solutions displayed; all valid candidates considered during ranking.
+- Display only the highest-ranked result for the selected shot; no comparison table. Other valid club/Power Shot candidates are only considered internally for selection.
 - Persist UI settings in browser Local Storage.
 
 ## Course and hole selection (V5.2)

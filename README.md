@@ -169,3 +169,7 @@ The screenshot shows actual 1W 280y but a browser-stored 1W 230y. For 236.38y, -
 - Grouped all existing inputs into six coherent panels: (1) shot / Power Shot / Spin / Curve, (2) exact distance / elevation / club / 1W yard, (3) wind speed and angle with game dial, (4) visual ball lie plus editable Ground % / Slope, (5) rain/snow and weather adjustment, (6) course, hole, Par and historical pins. No duplicate form fields.
 - Moved Spin / Curve out of the distance grid into the shot-control panel. Form names and control IDs remain unchanged; the Acrisio engine, Auto CAL, persistence, weather and field validation handlers remain intact.
 - Weather stays expandable; panels share consistent headers and spacing for fast use alongside the game.
+
+
+## V5.4.11 — neutral user-facing wording
+Removed mentions of XLab from on-screen branding, page title, warnings and result messages. Application logic, original course-data property names, saved-input keys, physics and shot behaviors are unchanged. GitHub repository URL remains the same.

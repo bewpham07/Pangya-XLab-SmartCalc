@@ -172,3 +172,10 @@
  .shotButtons button{font-size:.7rem;padding:11px 1px}
  .quickTitle small{font-size:.67rem}
 }
+
+/* V5.4.2: automatic calculation toggle (keeps manual CAL fallback) */
+.quickTitleActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.autoCalcSwitch{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #448d83;border-radius:9px;color:#dcfff2;background:#134236;font-size:.77rem;white-space:nowrap;cursor:pointer;font-weight:800}
+.autoCalcSwitch input{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;margin:0;accent-color:#42ddab;cursor:pointer}
+.autoCalcSwitch:has(input:not(:checked)){background:#1b2934;border-color:#456174;color:#9db6c7}
+@media(max-width:540px){.quickTitle{flex-wrap:wrap}.quickTitleActions{width:100%;justify-content:space-between}.quickTitleActions .quickJump{flex:1}}

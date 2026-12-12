@@ -185,3 +185,7 @@
 #windSection .dialFace .gameArrow{width:105px;height:105px;filter:drop-shadow(1px 3px 2px #01060a88)}
 #windSection .dialFace .windDialSpeed{right:7px;bottom:13px;color:#fefefe;font-size:1.52rem;font-weight:950;letter-spacing:-.03em;-webkit-text-stroke:1.5px #080808;text-shadow:2px 2px 0 #080808,-1px -1px 0 #080808,0 2px 3px #000}
 @media(max-width:540px){#windSection .dialFace{width:180px;height:180px}#windSection .dialFace .gameArrow{width:99px;height:99px}#windSection .dialFace .windDialSpeed{font-size:1.4rem}}
+
+/* V5.4.5: actionable 1W range mismatch fix from user's game screenshot */
+#useGame280{display:block;margin-top:12px;background:#127a74;border-color:#54cfc1;color:#fff;font-size:.85rem;padding:11px 12px}
+#useGame280[hidden]{display:none}

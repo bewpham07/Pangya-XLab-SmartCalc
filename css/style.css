@@ -106,3 +106,69 @@
 .conditionResult{background:#122637;border-left:3px solid #48b9ac;padding:11px 12px;border-radius:6px;color:#b9d6e2;font-size:.78rem;line-height:1.6;margin-top:14px}
 .conditionResult[hidden]{display:none}
 @media(max-width:540px){.conditionRow{grid-template-columns:1fr}.slopeButtons button{min-width:50px}}
+
+/* V5.4.1: in-game compact workflow; all calculation formulas unchanged */
+.shell{max-width:1440px;padding:22px 22px 90px}
+.layout{grid-template-columns:minmax(0,1.35fr) minmax(360px,.85fr);gap:18px}
+.panel{padding:20px;border-radius:15px}
+.notice{font-size:.77rem;margin-bottom:14px;padding:10px 14px}
+.top{margin-bottom:14px}.top h1{margin:4px 0}.top p{font-size:.79rem}
+#form{display:flex;flex-direction:column;gap:0}
+.quickTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:11px;padding:12px 15px;background:#0f303a;border:1px solid #1e686a;margin-bottom:14px}
+.quickTitle>div{display:flex;flex-direction:column;gap:3px}.quickTitle strong{font-size:.98rem}.quickTitle small{color:#9dc7ca;font-size:.75rem}
+.quickJump{flex-shrink:0;border:1px solid #479b99;border-radius:8px;background:#164951;color:#d9fff7;padding:8px 11px;font-size:.78rem}
+#shotSection{order:1;margin:0 0 13px;padding:12px 14px}
+#essentialFields{order:2;gap:12px 14px;padding:12px 0 15px}
+#windSection{order:3;margin:0 0 13px;gap:14px;padding:12px;grid-template-columns:200px minmax(0,1fr)}
+#courseSection{order:4;margin:0 0 12px}
+.holePanel{order:5;margin-bottom:13px}
+#advancedDetails{order:6}
+.extraInputs{order:7}
+.formHelp{order:8}
+#calculate{order:9;margin-top:12px}
+.calcHint{order:10;color:#839eaf;text-align:center;font-size:.72rem;margin-top:7px}
+.shotPicker label{margin-bottom:2px}.shotPicker>select{display:none}
+.shotButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px}
+.shotButtons button{border:1px solid #385a66;background:#112b38;color:#bfd4e3;border-radius:9px;padding:11px 4px;font-size:.79rem;font-weight:750;white-space:nowrap}
+.shotButtons button.isActive{background:linear-gradient(115deg,#0a8b87,#126d86);border-color:#6fe3d4;color:white;box-shadow:inset 0 0 0 1px #9bffef33}
+#essentialFields label{gap:5px}
+#essentialFields label:first-child,#essentialFields label:nth-child(2){color:#ecfaff}
+#essentialFields label:first-child input,#essentialFields label:nth-child(2) input{border-color:#388b8e;background:#102c37;font-size:1.08rem;font-weight:750}
+#windSection .dialFace{width:190px;height:190px}
+#windSection .gameArrow{width:98px;height:98px}
+.windControls{gap:4px}.windControls small{font-size:.68rem}
+.advancedDetails{border:1px solid #31526b;border-radius:12px;background:#0c1c2a;overflow:hidden;margin-top:3px}
+.advancedDetails>summary{padding:12px 15px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.advancedDetails>summary::-webkit-details-marker{display:none}
+.advancedDetails>summary:after{content:"＋";font-size:1.24rem;color:#76d7c9}
+.advancedDetails[open]>summary:after{content:"−"}
+.advancedDetails summary strong{font-size:.83rem;color:#dceff0}.advancedDetails summary span{font-size:.72rem;color:#91b0c2}
+.advancedDetails .conditionsPanel{margin:0;border:0;border-top:1px solid #2c4558;border-radius:0}
+.results{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+.resultPanel{border-color:#2b7a76;background:linear-gradient(150deg,#142b37,#111e2d)}
+.metric{padding:13px}.metric strong{font-size:2.3rem}
+.disclaimers{padding:13px}.disclaimers summary{cursor:pointer;color:#a4c7d1;font-size:.8rem;font-weight:700}
+.disclaimers h3{margin-top:14px}
+.mobileResultBar[hidden]{display:none}
+.mobileResultBar{display:none}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ .results{position:static;max-height:none;overflow:visible}
+ .shell{padding:16px 12px 100px}
+ .mobileResultBar:not([hidden]){display:grid;position:fixed;bottom:0;left:0;right:0;z-index:60;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#092333f2;box-shadow:0 -5px 24px #020c16a9;border-top:1px solid #3a8e8e;backdrop-filter:blur(12px)}
+ .mobileResultBar>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+ .mobileResultBar span{font-size:.64rem;color:#8ec1c7}
+ .mobileResultBar strong{font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6df6cf}
+ .mobileResultBar>div:nth-child(2) strong{color:#f6cf80}
+ .mobileResultBar button{border:1px solid #2eaaa0;background:#13615d;color:white;border-radius:8px;padding:10px;font-size:.8rem}
+}
+@media(max-width:540px){
+ #windSection{grid-template-columns:1fr}
+ #windSection .dialFace{width:174px;height:174px}
+ #windSection .gameArrow{width:88px;height:88px}
+ .advancedDetails>summary{align-items:flex-start;flex-direction:column}
+ #essentialFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #essentialFields label{font-size:.76rem}
+ .shotButtons button{font-size:.7rem;padding:11px 1px}
+ .quickTitle small{font-size:.67rem}
+}

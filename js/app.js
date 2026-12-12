@@ -73,6 +73,8 @@ const fmt=(v,n=2)=>v.toFixed(n);
 function display(rows,attempted,i){
  if(!rows.length){
   $('#powerResult').textContent='—';
+  $('#powerYardResult').textContent='—';
+  $('#powerYardBasis').textContent='เทียบกับระยะไม้ที่เลือก';
   $('#powerResult').classList.remove('overPower');
   $('#aimResult').textContent='—';
   $('#aimDirection').textContent='ยังไม่มีผลการเล็ง';
@@ -85,6 +87,11 @@ function display(rows,attempted,i){
  }
  const r=rows[0];
  $('#powerResult').textContent=fmt(r.power)+'%';
+ // Display a nominal bar-yard equivalent, not simulated landing/carry distance.
+ // r.range includes the exact selected club and Power Shot in the Acrisio engine.
+ const gaugeYards=r.range*r.power/100;
+ $('#powerYardResult').textContent=fmt(gaugeYards,2)+' yd';
+ $('#powerYardBasis').textContent=fmt(r.power)+'% × เกจ '+fmt(r.range,1)+' yd';
  $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
  // Acrisio's signed lateral result is the model compensation, not a validated XLab HUD scale.

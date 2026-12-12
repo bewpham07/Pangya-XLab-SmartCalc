@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="Pangya XLab SmartCalc - static, manual input, Acrisio physics simulator">
-<title>Pangya XLab SmartCalc V5.3.5</title><link rel="stylesheet" href="./css/style.css?v=5.3.5">
-<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.5"></script>
-<script defer src="./js/hole-data.js?v=5.3.5"></script>
-<script defer src="./js/app.js?v=5.3.5"></script>
+<title>Pangya XLab SmartCalc V5.3.6</title><link rel="stylesheet" href="./css/style.css?v=5.3.6">
+<script defer src="./vendor/acrisio-smart-calculator.js?v=5.3.6"></script>
+<script defer src="./js/hole-data.js?v=5.3.6"></script>
+<script defer src="./js/app.js?v=5.3.6"></script>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.5 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
+<header class="top"><div><div class="eyebrow">PANGYA XLAB • WEB CALCULATOR</div><h1><span class="mark">✦</span> XLAB <span class="mint">SMARTCALC</span></h1><p>V5.3.6 · GitHub Pages Edition · คำนวณบนเบราว์เซอร์ ไม่ต้องติดตั้งโปรแกรม</p></div><div class="chip">● MANUAL DATA MODE</div></header>
 <div class="notice" role="note">ข้อมูล Par 3 บางสนามมีค่าธงจาก Pangya Wiki รุ่นเดิม ตรวจตัวเลขกับ XLab ทุกครั้ง · เวอร์ชันนี้รับค่าที่ผู้เล่นกรอกเอง <b>ยังไม่อ่านข้อมูล Windows Client อัตโนมัติ</b> · ค่าฟิสิกส์และ PB เป็นผลจำลอง ยังไม่ได้สอบเทียบกับสนาม XLab จริง</div>
 <div class="layout">
 <main>
@@ -51,11 +51,11 @@
 <div class="courseRow courseOnly"><label>สนาม<select name="course" id="course"></select></label></div>
 <div class="holePanel">
 <div class="courseRow"><label>หลุม<select name="hole" id="hole"><option value="">เลือกหลุม</option></select></label><label>พาร์ (Par)<select name="par" id="par"><option value="unknown">ยังไม่ทราบ</option><option value="3">Par 3</option><option value="4">Par 4</option><option value="5">Par 5</option></select></label></div>
-<div id="holeMessage" class="holeMessage" role="status">เลือกสนามและหลุม เพื่อดูข้อมูลที่มี</div><a id="holeSource" class="holeSource" target="_blank" rel="noopener noreferrer" hidden>ดูแหล่งข้อมูลหลุมอ้างอิง ↗</a>
-<div id="pinGroup" class="pinGroup" hidden><label>ตำแหน่งธง Par 3 (ข้อมูลอ้างอิงเดิม)<select name="pin" id="pin"><option value="">เลือกระยะธง</option></select></label><p>ค่าประจำหลุมเป็นข้อมูล Pangya รุ่นเดิม อาจไม่ตรงกับตำแหน่งธงของ XLab ปัจจุบัน ให้ตรวจค่าบนหน้าจอเกมทุกครั้ง</p></div>
+<div id="holeMessage" class="holeMessage" role="status">เลือกสนามและหลุม เพื่อดูข้อมูลที่มี</div><div id="pinAccuracyWarning" class="pinAccuracyWarning" role="status" hidden>ระยะจากฐานข้อมูลเป็นค่าอ้างอิงเท่านั้น: กรุณาแก้ช่องระยะเป็นตัวเลขจริงจากเกมก่อนคำนวณ Dunk</div><a id="holeSource" class="holeSource" target="_blank" rel="noopener noreferrer" hidden>ดูแหล่งข้อมูลหลุมอ้างอิง ↗</a>
+<div id="pinGroup" class="pinGroup" hidden><label>ตำแหน่งธง Par 3 (ข้อมูลอ้างอิงเดิม)<select name="pin" id="pin"><option value="">เลือกระยะธง</option></select></label><p>ค่าธงเป็นระยะโดยประมาณจาก Pangya รุ่นเดิม เช่นฐานข้อมูล 224 yd แต่เกมจริงอาจ 224.42 yd · หากตี Dunk ต้องแก้ให้ตรงเลขทศนิยมบนหน้าจอเกมก่อน</p></div>
 </div>
 <div class="fieldGrid">
-<label>ระยะหลุม (yd)<div class="inputUnit"><input name="distance" type="number" step="0.01" min="0.01" max="999" value="220.95" required><span>yd</span></div></label>
+<label>ระยะหลุมจริงจากเกม (ทศนิยม yd)<div class="inputUnit"><input name="distance" type="number" step="0.01" min="0.01" max="999" value="220.95" required><span>yd</span></div></label>
 <label>ความสูง (+/− m) · ปรับตามเกมจริง<div class="inputUnit"><input name="height" type="number" step="0.01" min="-100" max="100" value="5.24" required><span>m</span></div></label>
 <label>ไม้ที่ใช้ตี<select name="club" id="club" required></select></label>
 <label>ระยะอ้างอิง 1W ในเกม (yd)<div class="inputUnit"><input name="maxrange" type="number" step="0.1" min="180" max="400" value="230" required><span>yd</span></div></label>
@@ -69,9 +69,9 @@
 </section></main>
 <aside class="results">
 <section class="panel resultPanel"><span class="eyebrow">02 / PHYSICS RESULT</span><h2>ผลแรงตี</h2><p id="status" class="status" role="status" aria-live="polite">กรอกข้อมูลแล้วกดคำนวณ</p><div id="powerHelp" class="powerHelp" hidden role="status"><strong id="powerHelpTitle"></strong><p id="powerHelpText"></p></div>
-<div class="metricGrid metricGridSingle"><div class="metric"><span>แรงตีที่คำนวณ (MODEL POWER)</span><strong id="powerResult">—</strong><small>แสดงเฉพาะช็อตที่โมเดลคำนวณได้ในช่วง 0–100%</small></div></div>
+<div class="metricGrid metricGridSingle"><div class="metric"><span>แรงตีจำลอง (ยังไม่สอบเทียบ XLab)</span><strong id="powerResult">—</strong><small>แรงตีจากฟิสิกส์ต้นฉบับ ไม่ใช่ผลยืนยันว่าจะลงหลุม</small></div></div>
 <div class="best"><span class="eyebrow">ผลการตีที่เลือก</span><strong id="bestShot">—</strong><span id="shotDetail">เลือกไม้และท่าตีที่ต้องการก่อนกดคำนวณ</span></div>
-<div class="note">แสดงเฉพาะแรงตีของไม้และท่าที่เลือก โดยไม่แสดง AIM/PB หรือระยะตกที่ยังสอบเทียบไม่ได้ Dunk ต้องเข้าใกล้หลุมอย่างแม่นยำมาก ผลคำนวณนี้ไม่ใช่การรับประกันว่าจะลงหลุม</div>
+<div class="note">Dunk ต้องมีทั้งแรงตีและการเล็งชดเชยลมตรงจุด ถ้ายังไม่ได้สอบเทียบ AIM ลูกอาจพลาดตกน้ำได้แม้แรงตีจากโมเดลดูสมเหตุสมผล ไม่แสดง PB ที่ยังไม่สอบเทียบ</div>
 </section>
 <section class="panel mini"><h3>ข้อจำกัด</h3><p>คำนวณจาก Acrisio Smart Calculator ต้นฉบับในเบราว์เซอร์ ไม่มีการอ่านหน่วยความจำเกม ไฟล์เกม หรือเครือข่ายเกม ไม่รองรับ One-Click Data Detection ในรุ่นนี้</p><a href="https://github.com/bewpham07/Pangya-XLab-SmartCalc" target="_blank" rel="noopener noreferrer">ดู Source Code บน GitHub ↗</a></section>
 </aside></div>

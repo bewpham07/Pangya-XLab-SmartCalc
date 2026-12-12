@@ -149,7 +149,8 @@ function display(rows,attempted,i){
  if(!rows.length){
   $('#powerResult').textContent='—';
   $('#powerYardResult').textContent='—';
-  $('#powerYardBasis').textContent='เทียบกับระยะไม้ที่เลือก';
+  $('#powerYardBasis').textContent='ค่าเกจอ้างอิง ไม่ใช่ระยะหลุมหรือระยะลูกบิน';
+  $('#powerYardExplanation').textContent='ระยะหลุมใช้คำนวณ Power โดยตรง';
   $('#powerResult').classList.remove('overPower');
   $('#aimResult').textContent='—';
   $('#aimDirection').textContent='ยังไม่มีผลการเล็ง';
@@ -168,7 +169,8 @@ function display(rows,attempted,i){
  // r.range includes the exact selected club and Power Shot in the Acrisio engine.
  const gaugeYards=r.range*r.power/100;
  $('#powerYardResult').textContent=fmt(gaugeYards,2)+' yd';
- $('#powerYardBasis').textContent=fmt(r.power)+'% × เกจ '+fmt(r.range,1)+' yd';
+ $('#powerYardBasis').textContent=fmt(r.power)+'% × เกจ '+fmt(r.range,1)+' yd (รวม Power Shot)';
+ $('#powerYardExplanation').textContent='ระยะหลุม '+fmt(i.distance,2)+' yd · '+fmt(gaugeYards,2)+' yd เป็นเพียงค่าเทียบสเกลเกจ ไม่ใช่ระยะที่ลูกต้องบิน';
  $('#powerResult').classList.remove('overPower');
  $('#bestShot').textContent=label(r.club)+' · '+r.shot;
  // Acrisio's signed lateral result is the model compensation, not a validated Pangya HUD scale.

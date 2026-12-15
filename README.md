@@ -218,3 +218,11 @@ Note: the reported backspin adjusted yard value is a power-equivalent calculatio
 - Fresh-page defaults for distance, elevation and club use blank/dash placeholders, and Reset clears these fields to the same dash state.
 - The most recent valid 1W yard input is saved separately, preserved on Reset and restored on reload. All other form fields reset as before.
 - Auto CAL skips calculation when any essential hole or club input is blank and clears stale result displays. Manual submit still validates missing inputs.
+
+
+## V5.7.0 — audit of course-dependent physics
+- The current course is not an argument to the Acrisio find_power physics function. For equal manual input values, Ice Cannon, Blue Lagoon and all other courses produce the same Power/AIM. Course selection changes only legacy Par and historical pin samples.
+- Ice Cannon historic hole records are partial (11/18 known Par) and Par 3 sample pin yardages are rounded, not exact live pin measurements. No fake per-course coefficient should be applied.
+- Warn about unsupported Ice Cannon ice-skidding/rolling and other special course conditions. Display source limitations alongside selected course and physics results; do not claim verified course-specific calibration.
+- Sources: https://pangya.wiki/wiki/Ice_Cannon_Front_9 ; https://pangya.wiki/wiki/Ice_Cannon_Back_9 ; https://pangyaxlab.com/guide/ ; https://strategywiki.org/wiki/PangYa/Courses ; https://github.com/Gm-EliteC/PangYaC .
+- Accurate game calibration still needs actual shot logs and matching pin distances/elevations, wind, shot mechanics, ground and ball lie per hole.

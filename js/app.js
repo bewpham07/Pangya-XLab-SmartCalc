@@ -1,4 +1,4 @@
-/* V5.6.4: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.7.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Aim/PB outputs are illustrative model values.
  */
 (() => {
@@ -48,6 +48,25 @@ function renderGreenResearch(){
   apply.hidden=true;
   source.href=qualitative?ABBOT_URL:GREEN_RESEARCH_URL;
  }
+}
+
+// Explicit course-physics coverage: no ice-skid/roll, wind shifts or terrain map.
+const COURSE_WARNINGS={
+ 'Ice Cannon':'Ice Cannon: ยังไม่จำลองการไถลบนพื้นน้ำแข็งและสภาพผิวแต่ละจุด ตัวเลข Power/AIM อ้างอิงวิถีบินตามข้อมูลที่กรอก ไม่ใช่การกลิ้งหลังตก และไม่รองรับท่าน้ำแข็ง',
+ 'Silvia Cannon':'Silvia Cannon: ปืนใหญ่อาจทำให้ลมเปลี่ยน ต้องอ่านค่าลมจริงในเกมก่อนคำนวณ',
+ 'Wind Hill':'Wind Hill: ลมอาจเปลี่ยนตามสถานการณ์ ต้องอ่านค่าปัจจุบันในเกมก่อนคำนวณ',
+ 'Ice Spa':'Ice Spa: ยังไม่จำลองการกลิ้ง/ไถลหลังตกบนผิวลื่นหรือเนิน',
+ 'Ice Inferno':'Ice Inferno: ยังไม่จำลองการกระดอน การกลิ้ง และสิ่งกีดขวางเฉพาะสนาม',
+ 'White Wiz':'White Wiz: ยังไม่จำลองการชนสิ่งกีดขวาง/การกลิ้งเฉพาะพื้นที่'
+};
+function physicsNotice(course){
+ return COURSE_WARNINGS[course]||'ชื่อสนามใช้แสดง Par/ธงเก่าเป็นข้อมูลอ้างอิง ไม่ได้ปรับสูตร Power/AIM: ให้กรอกระยะ ความสูง ลม Ground และ Slope จากเกมจริง';
+}
+function updateCoursePhysicsNotice(){
+ const course=form.elements.namedItem('course').value;
+ const notice=$('#coursePhysicsNotice');
+ notice.textContent=physicsNotice(course);
+ notice.hidden=false;
 }
 
 const defaultValues=Object.fromEntries(new FormData(form));
@@ -235,6 +254,8 @@ function rank(results,i){
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
 const fmt=(v,n=2)=>v.toFixed(n);
 function display(rows,attempted,i){
+ const courseNotice=$('#courseResultNotice');
+ courseNotice.hidden=true;
  if(!rows.length){
   $('#powerResult').textContent='—';
   $('#powerYardResult').textContent='—';
@@ -312,6 +333,8 @@ function display(rows,attempted,i){
  conditionResult.textContent='อากาศ '+({clear:'ปกติ',rain:'ฝน',snow:'หิมะ'}[i.weather])+' · '+fmt(i.ground,1)+'% Ground'+(i.lie==='custom'?' (กรอกเอง)':' (ตัวอย่าง)')+' · Slope '+fmt(i.slope,1)+' · ชดเชยอากาศ '+(i.weatherAdjust>=0?'+':'')+fmt(i.weatherAdjust,1)+' yd';
  conditionResult.hidden=false;
  $('#shotDetail').textContent='Power Shot: '+['ปกติ','1PS','2PS','Item+15'][r.ps]+(r.shot==='DUNK'?' · ตรวจแรงและไลน์เล็งกับการตีจริง':' · ตรวจแรงและทิศเล็งกับการตีจริง');
+ courseNotice.textContent='ข้อจำกัดสนาม '+i.course+': '+physicsNotice(i.course)+' · ไม่ได้ใช้ตัวคูณสนาม';
+ courseNotice.hidden=false;
  if(r.shot==='DUNK'){
    powerHelpTitle.textContent='Dunk: ตรวจทิศทางการเล็ง';
    powerHelpText.textContent='ระยะ '+fmt(i.distance)+' yd · ลม '+fmt(i.wind,1)+' m/s · เบี่ยงในโมเดล '+fmt(Math.abs(r.aim))+' yd เมื่อเล็งตรง · ลาย PB และช่องเป็นค่าประมาณของระบบเก่า ต้องตรวจทิศและจำนวนช่องกับเกมจริงก่อน';
@@ -471,6 +494,7 @@ $('#applyResearchedGreen').addEventListener('click',()=>{
 function renderHole({keepInputs=false}={}){
  const course=$('#course').value,hole=Number(holeSelect.value);
  const db=window.XLAB_HOLE_DATA?.[course],record=hole&&db?db.par[hole-1]:null;
+ updateCoursePhysicsNotice();
  renderGreenResearch();
  const confirmedPar=record===3||record===4||record===5;
  if(!keepInputs)parSelect.value=confirmedPar?String(record):'unknown';

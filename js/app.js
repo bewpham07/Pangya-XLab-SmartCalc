@@ -1,4 +1,4 @@
-/* V5.7.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.7.1: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Aim/PB outputs are illustrative model values.
  */
 (() => {
@@ -83,6 +83,64 @@ function latest1W(){
  const current=form.elements.namedItem('maxrange').value;
  return valid1W(current)?current:defaultValues.maxrange;
 }
+// Independent diagnostic comparison of user-entered third-party Excel readings.
+// No source code is copied from the reference and no unverified calibration
+// is applied to the Acrisio result.
+let latestComputedPower=null;
+let referenceInputFingerprint=null;
+function refFingerprint(){
+ const raw=Object.fromEntries(new FormData(form));
+ return JSON.stringify([raw.club,raw.shot,raw.powershot,raw.maxrange,raw.distance,
+  raw.height,raw.wind,raw.angle,raw.ground,raw.spin,raw.curve,raw.slope,raw.bonus,raw.weatherAdjust]);
+}
+function referenceProfile(base){
+ if(!Number.isFinite(base)||base<260||base>295)return null;
+ return base>=286?290:base>=276?280:base>=270?274:264;
+}
+function refreshReferenceProfile(i){
+ const base=Number(i?.maxrange);
+ const profile=referenceProfile(base);
+ const details=$('#refProfileInfo');
+ if(!Number.isFinite(base)||!base){details.textContent='กรอกระยะ 1W เพื่อระบุโปรไฟล์อ้างอิง';return;}
+ details.textContent=profile===null
+  ?'ไม้ 1W '+base+'y อยู่นอกช่วง 260–295y ของโปรไฟล์ Excel อ้างอิงหลัก จึงเปรียบเทียบโดยตรงไม่ได้'
+  :'โปรไฟล์ Excel ที่เว็บตัวอย่างเลือก: '+profile+'y (เมื่อ 1W = '+base+'y)'+
+   (i?.club!=='_1W'?' · ต้องเลือกท่า/ไม้ให้ตรงกันก่อนเปรียบเทียบ':'');
+}
+function clearReferenceComparison(){
+ latestComputedPower=null;referenceInputFingerprint=null;
+ $('#refCompareResult').textContent='คำนวณช็อตแล้วกรอก Power จากเว็บตัวอย่างเพื่อเปรียบเทียบ';
+ $('#refPowerInput').value='';
+ $('#refGameOutcome').value='';
+}
+function setReferencePower(i,rows){
+ latestComputedPower=rows.length?rows[0].power:null;
+ referenceInputFingerprint=rows.length?refFingerprint():null;
+ refreshReferenceProfile(i);
+ $('#refCompareResult').textContent=latestComputedPower===null
+  ?'ช็อตนี้ไม่มีค่า Power 0–100% จาก Acrisio ให้เปรียบเทียบ · อาจนำค่าที่เกิน 100% จากคำเตือนมาพิจารณาแยกต่างหาก'
+  :'โมเดล Acrisio '+latestComputedPower.toFixed(2)+'% · กรอกค่า Excel เพื่อดูส่วนต่าง';
+}
+$('#refCompareButton').addEventListener('click',()=>{
+ const v=$('#refPowerInput').value;
+ const target=$('#refCompareResult');
+ if(latestComputedPower===null||referenceInputFingerprint!==refFingerprint()){
+  target.textContent='กรุณาคำนวณช็อตปัจจุบันก่อนเทียบ (ถ้าเปลี่ยนข้อมูล ให้กด CAL ใหม่)';
+  return;
+ }
+ const other=Number(v);
+ if(!v||!Number.isFinite(other)||other<=0||other>130){
+  target.textContent='กรุณาใส่ค่า Power ที่ได้จากเว็บ Excel ระหว่าง 0.01–130%';
+  return;
+ }
+ const delta=latestComputedPower-other;
+ const label=(delta>=0?'+':'')+delta.toFixed(2)+' จุดเปอร์เซ็นต์';
+ const reality=$('#refGameOutcome').value;
+ const actual={short:' · ผลตีจริง: สั้น',long:' · ผลตีจริง: เลยหลุม',hit:' · ผลตีจริง: ใกล้หลุม',unknown:' · ตีไม่สมบูรณ์/เทียบไม่ได้'}[reality]||'';
+ target.textContent='Acrisio '+latestComputedPower.toFixed(2)+'% เทียบ Excel '+other.toFixed(2)+
+  '% · ส่วนต่าง '+label+actual+' · ยังสรุปไม่ได้ว่าสูตรไหนตรงเกมกว่าจนกว่าจะมีผลตีจริง';
+});
+
 const quickShotButtons=Array.from(document.querySelectorAll('[data-shot]'));
 const miniBar=$('#mobileResultBar');
 function syncShotButtons(){
@@ -254,6 +312,7 @@ function rank(results,i){
 function label(name){return (CLUBS.find(x=>x[0]===name)||[name,name])[1];}
 const fmt=(v,n=2)=>v.toFixed(n);
 function display(rows,attempted,i){
+ setReferencePower(i,rows);
  const courseNotice=$('#courseResultNotice');
  courseNotice.hidden=true;
  if(!rows.length){
@@ -659,8 +718,8 @@ $('#angleSlider').addEventListener('input',e=>{form.elements.namedItem('angle').
 form.elements.namedItem('angle').addEventListener('input',()=>{compass();remember();});
 document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{const e=form.elements.namedItem('angle'),a=Number(e.value)||0;e.value=(a+Number(b.dataset.angle)+360)%360;compass();remember();}));
 for(const n of ['maxrange','wind','spin'])form.elements.namedItem(n).addEventListener('input',renderGreenResearch);
-form.addEventListener('input',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});
-form.addEventListener('change',e=>{if(e.target?.name)clearValidation(e.target.name);validationSummary.hidden=true;remember();});
+form.addEventListener('input',e=>{if(e.target?.name){clearReferenceComparison();clearValidation(e.target.name);}validationSummary.hidden=true;remember();if(document.activeElement===form.elements.namedItem('wind'))compass();});
+form.addEventListener('change',e=>{if(e.target?.name){clearReferenceComparison();clearValidation(e.target.name);}validationSummary.hidden=true;remember();});
 $('#reset').addEventListener('click',()=>{
  if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
  const lastRange=latest1W();

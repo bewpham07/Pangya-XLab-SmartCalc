@@ -226,3 +226,10 @@ Note: the reported backspin adjusted yard value is a power-equivalent calculatio
 - Warn about unsupported Ice Cannon ice-skidding/rolling and other special course conditions. Display source limitations alongside selected course and physics results; do not claim verified course-specific calibration.
 - Sources: https://pangya.wiki/wiki/Ice_Cannon_Front_9 ; https://pangya.wiki/wiki/Ice_Cannon_Back_9 ; https://pangyaxlab.com/guide/ ; https://strategywiki.org/wiki/PangYa/Courses ; https://github.com/Gm-EliteC/PangYaC .
 - Accurate game calibration still needs actual shot logs and matching pin distances/elevations, wind, shot mechanics, ground and ball lie per hole.
+
+
+## V5.7.1 — evidence-driven comparison with X-Lab Maid 4.6
+- Inspected the published HTML and JS at https://github.com/Attapoom1992/Xlab-Maid-4.6 (as of December 20, 2026). Their Excel-style engine uses distinct 264 / 274 / 280 / 290 1W profiles, different shot-based formulas, relative wind direction (tail/head) and adjustable 0.217 PB / 6.665 view-angle constants; these are not identical to our Acrisio physics. Their source repo has **no declared license**, therefore we do not copy/redistribute their code.
+- Reference benchmark from a locally isolated execution of their public calculation logic: 1W 280y, hole 259.14y, elevation -19.48m, 6m/s, 98-degree relative wind, ground 100%, Dunk 1W: Excel calculation ~99.04% (tail) or ~99.81% (head), while the original Acrisio example had ~101.59% for its particular compass-angle setup. These are **not matched gameplay observations**, and therefore NOT a valid calibration adjustment.
+- Added a collapsed manual side-by-side comparison section on SmartCalc results. Enter Power from the reference app under matching shot parameters; our page displays the point-percentage difference and accepts an optional actual-game outcome. The section automatically invalidates old comparison data when inputs change. It never changes Power or AIM automatically.
+- More exact calibration requires paired shots with identical input conventions and real in-game results, not simply substituting one unlicensed Excel approximation for another simulator.

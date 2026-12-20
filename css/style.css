@@ -302,3 +302,16 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 /* V5.7.0: visible limitations of course-specific terrain and wind */
 .coursePhysicsNotice,.courseResultNotice{margin:11px 0;padding:11px 12px;border:1px solid #667888;border-radius:9px;background:#142e3b;color:#deebf4;font-size:.76rem;line-height:1.7}
 .coursePhysicsNotice[hidden],.courseResultNotice[hidden]{display:none!important}
+
+/* V5.7.1: source-aware manual power comparison, no automatic formula swapping */
+.referenceCompare{margin-top:15px;border:1px solid #496f83;border-radius:10px;padding:12px;background:#102736}
+.referenceCompare summary{font-weight:800;font-size:.82rem;cursor:pointer;color:#e2f3f8}
+.referenceIntro,.refProfileInfo,.refLimits,.refCompareResult{font-size:.76rem;line-height:1.6;margin:10px 0;color:#c0d5df}
+.refProfileInfo{color:#c3ffdf}
+.refExternal{font-size:.76rem;color:#88d9f3}
+.referenceInputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+.referenceInputs label{font-size:.75rem;display:flex;flex-direction:column;gap:6px;min-width:0}
+.referenceInputs input,.referenceInputs select{width:100%;min-width:0}
+.refCompareButton{background:#16635e;border:1px solid #65b9a7;color:white;border-radius:7px;padding:10px;font-weight:750;font-size:.79rem}
+.refCompareResult{border-left:3px solid #59b9a7;padding-left:10px;color:#e6ffff}
+@media(max-width:560px){.referenceInputs{grid-template-columns:1fr}}

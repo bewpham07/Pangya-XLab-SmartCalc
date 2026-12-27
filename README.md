@@ -233,3 +233,9 @@ Note: the reported backspin adjusted yard value is a power-equivalent calculatio
 - Reference benchmark from a locally isolated execution of their public calculation logic: 1W 280y, hole 259.14y, elevation -19.48m, 6m/s, 98-degree relative wind, ground 100%, Dunk 1W: Excel calculation ~99.04% (tail) or ~99.81% (head), while the original Acrisio example had ~101.59% for its particular compass-angle setup. These are **not matched gameplay observations**, and therefore NOT a valid calibration adjustment.
 - Added a collapsed manual side-by-side comparison section on SmartCalc results. Enter Power from the reference app under matching shot parameters; our page displays the point-percentage difference and accepts an optional actual-game outcome. The section automatically invalidates old comparison data when inputs change. It never changes Power or AIM automatically.
 - More exact calibration requires paired shots with identical input conventions and real in-game results, not simply substituting one unlicensed Excel approximation for another simulator.
+
+
+## V5.8.0 — XlabSnap companion import
+- New import flow with optional companion Chrome extension (user-supplied XlabSnap-1.3.zip, modified v1.4 ZIP delivered in conversation). A user clicks capture in game, then clicks send to Pangya SmartCalc. Numeric values are transferred via client-only URL #snap fragment, not uploaded screenshots. Fragment is removed from history after parsing.
+- Validates input types and ranges, supports shot/club/PS and shot geometry, highlights low-confidence readings. Unknown distance/height/wind/angle/ground are not auto-filled from defaults and block automatic calculation. Original manual inputs and Acrisio physics remain unchanged.
+- The original extension uses local template matching and MIT-licensed Acrisio engine from https://github.com/Acrisio-Filho/SuperSS-Dev . The reference X-Lab Maid 4.6 proprietary formula is not copied.

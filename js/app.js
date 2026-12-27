@@ -1,4 +1,4 @@
-/* V5.7.1: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
+/* V5.8.0: Single-club simulator, sourced course/Par3 presets and game-like wind dial; Acrisio vendor unchanged.
  * Aim/PB outputs are illustrative model values.
  */
 (() => {
@@ -791,4 +791,55 @@ form.addEventListener('submit',e=>{
  }catch(err){clearPowerHelp();display([],0,{});status(err?.message||'เกิดข้อผิดพลาด',true);if(approximatePinUnconfirmed)pinAccuracyWarning.hidden=false;}
  finally{submitting=false;}
 });
+
+function importSnapFragment(){
+ if(!location.hash.startsWith('#snap='))return;
+ const panel=$('#snapImportInfo');
+ let payload;
+ try{payload=JSON.parse(decodeURIComponent(location.hash.slice(6)));}
+ catch{panel.textContent='ข้อมูล XlabSnap เสียหาย กรุณาแคปใหม่';panel.hidden=false;return;}
+ try{history.replaceState(null,'',location.pathname+location.search);}catch{}
+ if(!payload||payload.v!==1||payload.source!=='XlabSnap-Bridge-1.4'||
+    !payload.fields||typeof payload.fields!=='object'){
+  panel.textContent='รูปแบบข้อมูลไม่รองรับ กรุณาใช้ XlabSnap Companion v1.4';panel.hidden=false;return;
+ }
+ if(autoCalcTimer!==null){clearTimeout(autoCalcTimer);autoCalcTimer=null;}
+ const vals=payload.fields,limits={
+  distance:[.01,999],height:[-100,100],wind:[0,20],angle:[0,359.99],
+  ground:[1,100],slope:[-100,100],maxrange:[180,400],bonus:[-20,60],
+  spin:[-30,30],curve:[-30,30],powershot:[0,3]
+ };
+ const warn=new Set(Array.isArray(payload.uncertain)?payload.uncertain.filter(k=>typeof k==='string'):[]);
+ clearAllValidation();clearPowerHelp();let n=0;
+ for(const [name,[min,max]] of Object.entries(limits)){
+  const v=vals[name],field=form.elements.namedItem(name);
+  if(field&&typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max){field.value=String(v);n++;}
+ }
+ if(typeof vals.club==='string'&&CLUBS.some(([code])=>code===vals.club)){
+  form.elements.namedItem('club').value=vals.club;n++;
+ }
+ if(typeof vals.shot==='string'&&SHOTS.includes(vals.shot)){
+  form.elements.namedItem('shot').value=vals.shot;n++;
+ }
+ // Clear essential fields whose values were not reliably read from the screenshot.
+ for(const key of ['distance','height','wind','angle','ground']){
+  if(!(typeof vals[key]==='number'&&Number.isFinite(vals[key])&&
+   vals[key]>=limits[key][0]&&vals[key]<=limits[key][1])){
+    form.elements.namedItem(key).value='';warn.add(key);
+  }
+ }
+ approximatePinUnconfirmed=false;pinAccuracyWarning.hidden=true;
+ updateSpecialPS();syncShotButtons();renderConditionsHint();syncLieVisual();compass();
+ remember(false);display([],0,{});
+ const labels={distance:'ระยะหลุม',height:'ความสูง',wind:'ลม',angle:'องศาลม',ground:'Ground %',slope:'ลูกเอียง'};
+ for(const key of warn)if(labels[key])markField(key,'อ่านจากภาพไม่ชัด: ตรวจค่าจากเกมก่อนใช้ผลคำนวณ','warning');
+ panel.textContent='รับข้อมูลจากภาพแล้ว '+n+' ช่อง'+(warn.size
+  ?' · กรุณาตรวจ/แก้ไข: '+[...warn].map(k=>labels[k]||k).join(', ')
+  :' · อ่านข้อมูลครบ พร้อมคำนวณ (ตรวจค่าในเกมก่อนใช้)');
+ panel.hidden=false;
+ status(warn.size?'นำเข้าภาพแล้ว กรุณาตรวจช่องที่อ่านไม่ชัดก่อน CAL':'นำเข้าข้อมูลจากภาพสำเร็จ');
+ if(!warn.size&&['distance','height','club','ground','wind','angle'].every(k=>
+   String(form.elements.namedItem(k)?.value??'').trim()!==''))form.requestSubmit();
+}
+importSnapFragment();
 })();

@@ -315,3 +315,6 @@ input.fieldWarning,select.fieldWarning{border:2px solid #f5be60!important;box-sh
 .refCompareButton{background:#16635e;border:1px solid #65b9a7;color:white;border-radius:7px;padding:10px;font-weight:750;font-size:.79rem}
 .refCompareResult{border-left:3px solid #59b9a7;padding-left:10px;color:#e6ffff}
 @media(max-width:560px){.referenceInputs{grid-template-columns:1fr}}
+
+/* V5.8.0: screenshot import from consent-based XlabSnap companion */
+.snapImportInfo{margin:0 0 13px;padding:11px 13px;border:1px solid #49a996;border-radius:9px;background:#113e3c;color:#dbfff4;font-size:.8rem;line-height:1.6}.snapImportInfo[hidden]{display:none!important}

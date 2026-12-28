@@ -100,7 +100,7 @@ function hudNumber(key,text){
    .map(x=>Number(x[1]+'.'+x[2]));
  }else if(key==='wind'){
   // In the blue outlined Pangya font OCR may read '5m' as 'Sim' or 'Sum'.
-  if(/^s[iluv]?m?$/i.test(s))s='5m';
+  if(/^s[1iluv]?m?$/i.test(s))s='5m';
   matches=[...s.matchAll(/(?:^|\D)(\d{1,2})\s*(?:m|$)/gi)].map(x=>Number(x[1]));
   if(!matches.length&&/^\d{1,2}$/.test(s))matches=[Number(s)];
  }else{

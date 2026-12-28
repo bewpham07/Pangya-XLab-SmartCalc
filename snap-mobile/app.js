@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.2. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.2.1.1. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -84,6 +84,7 @@ function cleanHudText(v){return String(v||'').replace(/[−–—]/g,'-').replac
 function hudNumber(key,text){
  const s=cleanHudText(text).replace(/[oO]/g,'0').replace(/[lI|]/g,'1');
  const range={distance:[40,400],height:[-100,100],wind:[0,20],w1:[180,400]}[key];
+ if(!range)return null;
  let matches;
  if(key==='height'){
   // Never turn an uncertain negative into a positive height.
@@ -152,23 +153,55 @@ async function ensureOCR(){if(worker)return worker;$status('กำลังโ�
 function canvasFromImage(bounds=null){if(!imageBitmap)return null;const c=document.createElement('canvas'),rect=bounds||{x:0,y:0,w:imageBitmap.width,h:imageBitmap.height};
  // Keep the original pixels as much as possible, cap image processing memory.
  const max=2000,scale=Math.min(2,max/Math.max(rect.w,rect.h));c.width=Math.max(1,Math.round(rect.w*scale));c.height=Math.max(1,Math.round(rect.h*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(imageBitmap,rect.x,rect.y,rect.w,rect.h,0,0,c.width,c.height);return c;}
-async function runOCR(full=true,target=null,bounds=null){if(!imageBitmap)return;const id=++workId;try{const w=await ensureOCR();const cvs=canvasFromImage(bounds);const {data}=await w.recognize(cvs);data.width=cvs.width;data.height=cvs.height;if(id!==workId)return;if(target){
-  const raw=data?.text||'';
-  const n=hudNumber(target,raw)??parseNum(raw,...limits[target]);
-  if(n!==null){setValue(target,n,false);$status('อ่าน '+target+' ได้ '+n+' · ตรวจตัวเลขก่อนคำนวณ');}
-  else $status('อ่านตัวเลขส่วนนี้ไม่สำเร็จ: ลองครอบตัวเลขให้แคบลง รวมหน่วย y/m และเครื่องหมายลบ แล้วกดอ่านซ้ำ',true);
- }else{const found=extractFromLines(data);for(const [key,item] of Object.entries(found))setValue(key,item.n,item.confidence>=70);
- const count=Object.keys(found).length;$status(count?'อ่านได้ '+count+' ช่องจากภาพแล้ว กรุณาตรวจตัวเลขและช่องเหลืองก่อนกดคำนวณ':'ไม่พบตัวเลขที่ระบุชื่อช่องชัดเจน ใช้ปุ่มอ่านจากจุดในภาพเพื่อลากครอบตัวเลข',!count);
- // Crop the 4 actual HUD numbers separately; show which ones failed.
- const hud=await recognizeHudRegions(w,id);
- if(id!==workId)return;
- const readable={distance:'ระยะหลุม',height:'ความสูง',wind:'ลม',w1:'ไม้ 1W'};
- if(hud.read.length)$status('อ่านได้: '+hud.read.map(x=>readable[x]).join(', ')+
-  (hud.failed.length?' | ยังไม่พบ: '+hud.failed.map(x=>readable[x]||x).join(', '):'')+
-  ' · ตรวจตัวเลขสีเหลืองก่อนคำนวณ');
- else $status('ยังอ่านตัวเลขจากรูปไม่ได้: ลองแคปเกมมุมสูงแบบเต็มจอ หรือแตะอ่านจากจุดในภาพ',true);
- }
- }catch(e){$status('อ่านภาพไม่สำเร็จ: '+(e.message||e),true);}}
+async function runOCR(full=true,target=null,bounds=null){
+ if(!imageBitmap)return;
+ const id=++workId;
+ try{
+  const w=await ensureOCR();
+  if(id!==workId)return;
+  if(target){
+   const cvs=canvasFromImage(bounds);
+   const {data}=await w.recognize(cvs,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.+-ym'});
+   if(id!==workId)return;
+   const raw=data?.text||'';
+   const parsed=hudNumber(target,raw);
+   // For a manually selected crop accept general numbers if the HUD
+   // formatter does not apply, but never treat missing text as zero.
+   const n=parsed??parseNum(raw,...limits[target]);
+   if(n!==null){setValue(target,n,false);$status('อ่าน '+target+' ได้ '+n+' · ตรวจด้วยตาก่อนคำนวณ');}
+   else $status('อ่านตัวเลขส่วนนี้ไม่สำเร็จ: ลากครอบเฉพาะตัวเลขและหน่วย y/m ให้ชัดขึ้นแล้วลองอีกครั้ง',true);
+   return;
+  }
+  // For XLab landscape screenshots, read the dedicated HUD text zones
+  // first. Whole-image text extraction often misreads the red OB marker.
+  const hudRegions=topViewRegions();
+  if(hudRegions.length){
+   for(const key of ['distance','height','wind']){
+    $(key).value='';$(key).classList.remove('confident','uncertain');
+   }
+   const hud=await recognizeHudRegions(w,id);
+   if(id!==workId)return;
+   const readable={distance:'ระยะหลุม',height:'ความสูง',wind:'ลม',w1:'ไม้ 1W'};
+   const names=hud.read.map(x=>readable[x]||x);
+   const missing=hud.failed.map(x=>readable[x]||x);
+   $status(hud.read.length?'อ่านได้ '+names.join(', ')+
+    (missing.length?' · ยังไม่พบ '+missing.join(', '):'')+
+    ' · ตรวจช่องเหลืองและกรอกทิศลมก่อนคำนวณ':
+    'ยังอ่านค่า HUD จากรูปไม่ได้ · ลองปุ่มอ่านจากจุดในภาพเพื่อครอบทีละตัวเลข',!hud.read.length);
+   return;
+  }
+  // Non-standard screenshot/camera photos: fall back to labelled text.
+  const cvs=canvasFromImage();
+  const {data}=await w.recognize(cvs);
+  if(id!==workId)return;
+  data.width=cvs.width;data.height=cvs.height;
+  const found=extractFromLines(data);
+  for(const [key,item] of Object.entries(found))setValue(key,item.n,false);
+  $status(Object.keys(found).length?
+   'อ่านข้อความได้ '+Object.keys(found).length+' ช่อง · กรุณาตรวจค่าทุกช่อง':
+   'ไม่พบตัวเลขที่ระบุชื่อชัดเจน กรุณาลากครอบแต่ละจุด',!Object.keys(found).length);
+ }catch(e){$status('อ่านภาพไม่สำเร็จ: '+(e?.message||e),true);}
+}
 async function loadPhoto(file){if(!file)return;try{if(file.size>18*1024*1024)throw Error('ไฟล์ใหญ่เกิน 18MB');if(imageBitmap&&imageBitmap.close)imageBitmap.close();imageBitmap=await createImageBitmap(file,{imageOrientation:'from-image'});const c=$('previewCanvas'),limit=1000,scale=Math.min(1,limit/imageBitmap.width);previewScale=scale;c.width=Math.round(imageBitmap.width*scale);c.height=Math.round(imageBitmap.height*scale);c.getContext('2d').drawImage(imageBitmap,0,0,c.width,c.height);$('previewPanel').hidden=false;$status('โหลดภาพแล้ว กำลังอ่านตัวเลขจากภาพ...');await runOCR();}catch(e){$status('เปิดภาพไม่สำเร็จ: '+(e.message||e),true);}}
 $('photoInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));$('cameraInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));$('fullOCR').addEventListener('click',()=>runOCR());
 function cropCoords(e){const cvs=$('cropCanvas'),r=cvs.getBoundingClientRect();return {x:Math.max(0,Math.min(cvs.width,(e.clientX-r.left)*cvs.width/r.width)),y:Math.max(0,Math.min(cvs.height,(e.clientY-r.top)*cvs.height/r.height))};}

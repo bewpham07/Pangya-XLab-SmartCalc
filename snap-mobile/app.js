@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.4.1. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.5. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -276,9 +276,59 @@ function makeShot(){const dist=getVal('distance',.01,999),height=getVal('height'
  let kind=+$('shot').value,ps=+$('ps').value,club=+$('club').value;if(kind>0&&ps===0){ps=1;$('ps').value='1';}const aux=i7-130,pwr=15+(w1-230-aux)/2;
  if(pwr<0||pwr>100)throw Error('1W กับ 7I ไม่สัมพันธ์กับ Power Slot ในฟิสิกส์');const degree=$('windConvention').value==='screen'?(rawAngle+180)%360:rawAngle;
  return {pwr,aux,psCard,club,kind,ps,distance:dist,height,wind,degree,ground,spin,curve,slope};}
+// Generate short, explicitly *model-based* aiming instructions. A PB
+// value is not intrinsically a screen square: zoom/viewport differs by player.
+let lastNote='';
+const SAVED_NOTE_KEY='pangya-snap-mobile-last-result';
+function showSavedNote(){
+ try{
+  const x=localStorage.getItem(SAVED_NOTE_KEY)||'';
+  const panel=$('savedNote');panel.hidden=!x;
+  $('savedNoteValue').textContent=x;
+ }catch{}
+}
+async function copyNote(value){
+ if(!value)throw Error('ยังไม่มีข้อความผลลัพธ์ให้คัดลอก');
+ if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}
+ const input=document.createElement('textarea');input.value=value;input.setAttribute('readonly','');
+ input.style.position='fixed';input.style.left='-9999px';document.body.append(input);
+ input.select();const ok=document.execCommand('copy');input.remove();
+ if(!ok)throw Error('Safari ไม่อนุญาตให้คัดลอก กรุณาแตะช่องข้อความค้างไว้แล้วเลือกคัดลอก');
+}
+$('quickCalculate').addEventListener('click',()=>{
+ $('quickStatus').textContent='ตรวจค่าที่อ่านจากภาพและดูผลคำนวณด้านล่าง';
+ $('calculate').click();
+ $('resultMessage').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('copyShotNote').addEventListener('click',async()=>{
+ try{await copyNote($('shotNoteText').value);$('noteStatus').textContent='คัดลอกแล้ว · กลับไปวางในแชตของเกมได้หากเกมรองรับ';}
+ catch(err){$('noteStatus').textContent=err.message;}
+});
+$('saveShotNote').addEventListener('click',()=>{
+ const s=$('shotNoteText').value;
+ if(!s){$('noteStatus').textContent='คำนวณผลให้สำเร็จก่อนบันทึก';return;}
+ try{localStorage.setItem(SAVED_NOTE_KEY,s);showSavedNote();$('noteStatus').textContent='บันทึกผลล่าสุดใน Safari เครื่องนี้แล้ว';}
+ catch(err){$('noteStatus').textContent='บันทึกไม่สำเร็จ: '+err.message;}
+});
+$('copySavedNote').addEventListener('click',async()=>{
+ try{await copyNote($('savedNoteValue').textContent);$('noteStatus').textContent='คัดลอกผลที่บันทึกแล้ว';}
+ catch(err){$('noteStatus').textContent=err.message;}
+});
+showSavedNote();
+
 const fmt=(n,d=2)=>Number(n).toFixed(d);
 $('calculate').addEventListener('click',async()=>{const btn=$('calculate');btn.disabled=true;try{const s=makeShot();$('resultMessage').textContent='กำลังจำลองวิถีลูก...';$('resultValues').hidden=true;await new Promise(r=>setTimeout(r,30));const a=answer(s);if(!a){$('resultMessage').textContent='โมเดลไม่พบแรงตีในช็อตนี้ ลองตรวจระยะไม้ ท่าตี หรือ Power Shot';return;}
  if(a.pct>100){$('resultMessage').textContent='ช็อตนี้ต้องใช้แรง '+fmt(a.pct)+'% ซึ่งเกิน 100% ตีตามเกจปกติไม่ได้ · ลองเปิด 1 Power Shot หรือเปลี่ยนไม้';return;}
  $('resultMessage').textContent='ผลจำลองจากฟิสิกส์ SuperSS';$('resultValues').hidden=false;$('shotSummary').textContent=names[s.club]+' · '+['Dunk','Tomahawk','Spike','Cobra'][s.kind]+' · '+['0PS','1PS','2PS','Item+15y'][s.ps];$('powerValue').textContent=fmt(a.pct)+'%';$('aimValue').textContent=Math.abs(a.aimDeg)<.005?'ตรงพิน':(a.aimDeg<0?'ซ้าย ':'ขวา ')+fmt(Math.abs(a.aimDeg))+'°';$('pbValue').textContent=fmt(Math.abs(a.pb))+' PB';$('missValue').textContent=fmt(a.miss)+' yd';$('resultCaution').textContent='ตำแหน่งเกจ '+fmt(a.yards,1)+'y / '+fmt(a.full,1)+'y เป็นค่าเทียบเกจ ไม่ใช่ระยะบินจริง · คลาดเคลื่อนของโมเดลอาจไม่ตรงเกม ต้องตรวจลมและข้อมูล OCR ก่อนใช้จริง';
+ const direction=Math.abs(a.pb)<.005?'ตรงธง':(a.pb<0?'ซ้าย':'ขวา');
+ const pb=Math.abs(a.pb);
+ const aimText=direction==='ตรงธง'?'เล็งตรงพิน':('เล็ง'+direction+' '+fmt(pb)+' PB (ยืนยันสเกลก่อน)');
+ const angleApprox=$('angle').classList.contains('uncertain')?' · มุมลมเป็นค่าประมาณ':'';
+ const heightApprox=$('height').classList.contains('uncertain')?' · ตรวจความสูง OCR':'';
+ const note=names[s.club]+' '+['Dunk','Toma','Spike','Cobra'][s.kind]+' '+['0PS','1PS','2PS','Item'][s.ps]+
+  ' | '+aimText+' | Power '+fmt(a.pct)+'% | '+fmt(s.distance)+'y / '+fmt(s.wind,1)+'m'+angleApprox+heightApprox;
+ $('shotNoteText').value=note;lastNote=note;
+ $('noteStatus').textContent='กดคัดลอกเพื่อไปวางในเกม หรือบันทึกผลล่าสุด · PB ไม่ใช่จำนวนช่องจอแบบตายตัว';
+
  }catch(e){$('resultValues').hidden=true;$('resultMessage').textContent=e.message||String(e);}finally{btn.disabled=false;}});
 })();

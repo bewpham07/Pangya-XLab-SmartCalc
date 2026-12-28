@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.3.1. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.4.1. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -76,7 +76,7 @@ function topViewRegions(){
  return [
   {key:'distance',bounds:rect(.447,.252,.094,.033),mode:'red'},
   {key:'height',bounds:rect(.499,.22,.073,.033),mode:'white'},
-  {key:'wind',bounds:rect(.941,.851,.058,.046),mode:'dark'},
+  {key:'wind',bounds:rect(.936,.852,.063,.046),mode:'gray'},
   {key:'w1',bounds:rect(.017,.658,.049,.036),mode:'bright'}
  ];
 }
@@ -99,6 +99,8 @@ function hudNumber(key,text){
   matches=[...s.matchAll(/(\d{2,3})\s*[.]\s*(\d{1,2})/g)]
    .map(x=>Number(x[1]+'.'+x[2]));
  }else if(key==='wind'){
+  // In the blue outlined Pangya font OCR may read '5m' as 'Sim' or 'Sum'.
+  if(/^s[iluv]?m?$/i.test(s))s='5m';
   matches=[...s.matchAll(/(?:^|\D)(\d{1,2})\s*(?:m|$)/gi)].map(x=>Number(x[1]));
   if(!matches.length&&/^\d{1,2}$/.test(s))matches=[Number(s)];
  }else{
@@ -109,6 +111,21 @@ function hudNumber(key,text){
  return matches.length===1?matches[0]:null;
 }
 function processedHudCrop(bounds,mode){
+ if(mode==='gray'){
+  const src=canvasFromImage(bounds),out=document.createElement('canvas');
+  out.width=src.width*4+32;out.height=src.height*4+32;
+  const ctx=out.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,out.width,out.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(src,16,16,out.width-32,out.height-32);
+  const frame=ctx.getImageData(0,0,out.width,out.height);
+  for(let j=0;j<frame.data.length;j+=4){
+   const g=Math.round(.299*frame.data[j]+.587*frame.data[j+1]+.114*frame.data[j+2]);
+   frame.data[j]=g;frame.data[j+1]=g;frame.data[j+2]=g;
+  }
+  ctx.putImageData(frame,0,0);return out;
+ }
+
  const src=canvasFromImage(bounds);
  const c=document.createElement('canvas'),factor=Math.max(2,Math.min(4,Math.floor(780/Math.max(1,src.width))));
  c.width=src.width*factor;c.height=src.height*factor;
@@ -130,6 +147,34 @@ function processedHudCrop(bounds,mode){
  const ox=out.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,out.width,out.height);ox.drawImage(c,pad,pad);
  return out;
 }
+// Visual estimate of the SCREEN arrow bearing. It does not establish the
+// wind-from direction or the Pangya engine's convention.
+function detectWindArrow(){
+ if(!imageBitmap)return null;
+ const W=imageBitmap.width,H=imageBitmap.height;
+ if(W/H<1.23||W/H>2.45)return null;
+ const cx=W*.9336,cy=H*.8235,r=Math.min(W*.039,H*.059);
+ const size=112,c=document.createElement('canvas');
+ c.width=c.height=size;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(imageBitmap,cx-r,cy-r,2*r,2*r,0,0,size,size);
+ const pixels=ctx.getImageData(0,0,size,size).data;
+ const bins=new Array(24).fill(0),rad=size/2;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=x-rad,dy=y-rad,dist=Math.hypot(dx,dy);
+  if(dist<rad*.56||dist>rad*.92)continue;
+  const i=(y*size+x)*4,R=pixels[i],G=pixels[i+1],B=pixels[i+2];
+  if(!(B>145&&G>95&&B-G>25&&R<90))continue;
+  const angle=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+  bins[Math.floor(angle/15)%24]++;
+ }
+ const count=bins.reduce((sum,n)=>sum+n,0);
+ const best=bins.indexOf(Math.max(...bins));
+ const neighbors=bins[(best+23)%24]+bins[(best+1)%24];
+ if(count<80||bins[best]<20||bins[best]+neighbors<count*.20)return null;
+ return {bearing:((best+.5)*15)%360,count};
+}
+
 async function recognizeHudRegions(ocr,currentId){
  const regions=topViewRegions();
  if(!regions.length)return {read:[],failed:['ภาพไม่ใช่มุมกว้างตามตัวอย่าง']};
@@ -151,10 +196,17 @@ async function recognizeHudRegions(ocr,currentId){
    setValue(item.key,n,false);read.push(item.key);
   } else failed.push(item.key);
  }
- // Arrow bearing is not OCR text: force the user to verify manually.
- if(read.length){
+ // Color segmentation supplies a tentative SCREEN bearing only.
+ const arrow=detectWindArrow();
+ if(arrow){
+  setValue('angle',Math.round(arrow.bearing),false);
+  $('windConvention').value='screen';
+  read.push('angle');
+ }else{
   $('angle').value='';$('angle').classList.add('uncertain');
+  failed.push('angle');
  }
+ if(read.includes('height'))$('height').title='ค่าความสูงจาก OCR อาจสับสนเลข 5/6 ในหลักทศนิยม ตรวจจากภาพก่อนคำนวณ';
  return {read,failed};
 }
 async function ensureOCR(){if(worker)return worker;$status('กำลังโหลดตัวอ่านตัวเลขสำหรับเบราว์เซอร์...');if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('โหลด OCR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'));document.head.append(s);});}
@@ -191,12 +243,12 @@ async function runOCR(full=true,target=null,bounds=null){
    }
    const hud=await recognizeHudRegions(w,id);
    if(id!==workId)return;
-   const readable={distance:'ระยะหลุม',height:'ความสูง',wind:'ลม',w1:'ไม้ 1W'};
+   const readable={distance:'ระยะหลุม',height:'ความสูง (ตรวจเลขท้าย)',wind:'ลม',w1:'ไม้ 1W',angle:'ทิศลูกศร (ประมาณ)'};
    const names=hud.read.map(x=>readable[x]||x);
    const missing=hud.failed.map(x=>readable[x]||x);
    $status(hud.read.length?'อ่านได้ '+names.join(', ')+
     (missing.length?' · ยังไม่พบ '+missing.join(', '):'')+
-    ' · ตรวจช่องเหลืองและกรอกทิศลมก่อนคำนวณ':
+    ' · ตรวจช่องสีเหลือง โดยเฉพาะความสูงและทิศลมก่อนคำนวณ':
     'ยังอ่านค่า HUD จากรูปไม่ได้ · ลองปุ่มอ่านจากจุดในภาพเพื่อครอบทีละตัวเลข',!hud.read.length);
    return;
   }

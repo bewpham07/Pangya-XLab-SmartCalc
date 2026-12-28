@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.1. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.2. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -64,70 +64,88 @@ function extractFromLines(data){const lines=(data?.lines?.length?data.lines:[]).
 // around the flag. The OB marker above them is NOT the pin distance.
 // Crop by ratios so a mobile screenshot can vary in resolution; never infer
 // an angle from the wind-arrow graphic using digit-only OCR.
+// Pangya XLab landscape HUD. Fractions calibrated against the supplied
+// 1536x1067 screenshot: pin 227.73y, height -3.65m, wind 5m/s, 1W 280y.
+// The separate OB 280.00y marker is NEVER a source for the hole distance.
 function topViewRegions(){
  if(!imageBitmap)return [];
  const W=imageBitmap.width,H=imageBitmap.height;
- if(W/H<1.23||W/H>2.4)return [];
- const rect=(x,y,w,h)=>({x:Math.round(x*W),y:Math.round(y*H),w:Math.round(w*W),h:Math.round(h*H)});
+ if(W/H<1.23||W/H>2.45)return [];
+ const rect=(x,y,w,h)=>({x:Math.round(x*W),y:Math.round(y*H),
+  w:Math.max(1,Math.round(w*W)),h:Math.max(1,Math.round(h*H))});
  return [
-  {name:'pin',bounds:rect(.425,.195,.19,.13)},
-  {name:'wind',bounds:rect(.875,.785,.125,.15)},
-  {name:'club',bounds:rect(.0,.625,.145,.12)}
+  {key:'distance',bounds:rect(.445,.239,.14,.045),mode:'red'},
+  {key:'height',bounds:rect(.485,.207,.095,.052),mode:'white'},
+  {key:'wind',bounds:rect(.927,.81,.065,.065),mode:'bright'},
+  {key:'w1',bounds:rect(.014,.64,.065,.058),mode:'bright'}
  ];
 }
-function cleanHudText(v){return String(v||'').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,' ');}
-function hudPin(text){
- const t=cleanHudText(text);
- const distances=[...t.matchAll(/(\d{2,3})\s*[.,]\s*(\d{2})\s*[yY]/g)]
-  .map(m=>Number(m[1]+'.'+m[2])).filter(n=>n>=40&&n<=400);
- const alt=[...t.matchAll(/([+\-])\s*(\d{1,2})\s*[.,]\s*(\d{1,2})\s*m\b/gi)]
-  .map(m=>Number(m[1]+m[2]+'.'+m[3])).filter(n=>n>=-100&&n<=100);
- return {distance:distances.length===1?distances[0]:null,height:alt.length===1?alt[0]:null};
+function cleanHudText(v){return String(v||'').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,' ').trim();}
+function hudNumber(key,text){
+ const s=cleanHudText(text).replace(/[oO]/g,'0').replace(/[lI|]/g,'1');
+ const range={distance:[40,400],height:[-100,100],wind:[0,20],w1:[180,400]}[key];
+ let matches;
+ if(key==='height'){
+  // Never turn an uncertain negative into a positive height.
+  matches=[...s.matchAll(/([+\-])\s*(\d{1,2})\s*[.]\s*(\d{1,2})/g)]
+   .map(x=>Number(x[1]+x[2]+'.'+x[3]));
+ }else if(key==='distance'){
+  matches=[...s.matchAll(/(\d{2,3})\s*[.]\s*(\d{1,2})/g)]
+   .map(x=>Number(x[1]+'.'+x[2]));
+ }else if(key==='wind'){
+  matches=[...s.matchAll(/(?:^|\D)(\d{1,2})\s*(?:m|$)/gi)].map(x=>Number(x[1]));
+  if(!matches.length&&/^\d{1,2}$/.test(s))matches=[Number(s)];
+ }else{
+  matches=[...s.matchAll(/(?:^|\D)(\d{3})\s*(?:y|$)/gi)].map(x=>Number(x[1]));
+  if(!matches.length&&/^\d{3}$/.test(s))matches=[Number(s)];
+ }
+ matches=matches.filter(x=>Number.isFinite(x)&&x>=range[0]&&x<=range[1]);
+ return matches.length===1?matches[0]:null;
 }
-function hudWind(text){
- const vals=[...cleanHudText(text).matchAll(/\b(\d{1,2})\s*m\b/gi)]
-  .map(m=>Number(m[1])).filter(n=>n>=0&&n<=20);
- return vals.length===1?vals[0]:null;
-}
-function hudClub(text){
- const vals=[...cleanHudText(text).matchAll(/\b(\d{3})\s*[yY]\b/g)]
-  .map(m=>Number(m[1])).filter(n=>n>=180&&n<=400);
- return vals.length===1?vals[0]:null;
+function processedHudCrop(bounds,mode){
+ const src=canvasFromImage(bounds);
+ const c=document.createElement('canvas'),factor=Math.max(2,Math.min(4,Math.floor(780/Math.max(1,src.width))));
+ c.width=src.width*factor;c.height=src.height*factor;
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(src,0,0,c.width,c.height);
+ const frame=ctx.getImageData(0,0,c.width,c.height),p=frame.data;
+ for(let j=0;j<p.length;j+=4){
+  const r=p[j],g=p[j+1],b=p[j+2],max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let fg;
+  if(mode==='red')fg=r>130 && r>g*1.34 && r>b*1.30;
+  else if(mode==='white')fg=min>166&&max-min<66;
+  else fg=max>125&&max-min<110;
+  const value=fg?0:255;p[j]=value;p[j+1]=value;p[j+2]=value;p[j+3]=255;
+ }
+ ctx.putImageData(frame,0,0);return c;
 }
 async function recognizeHudRegions(ocr,currentId){
  const regions=topViewRegions();
- if(!regions.length)return;
- const found={},messages=[];
+ if(!regions.length)return {read:[],failed:['ภาพไม่ใช่มุมกว้างตามตัวอย่าง']};
+ const read=[],failed=[];
  for(const item of regions){
-  if(currentId!==workId)return;
-  const crop=canvasFromImage(item.bounds);
-  const result=await ocr.recognize(crop);
-  if(currentId!==workId)return;
-  const str=result?.data?.text||'';
-  if(item.name==='pin'){
-   const pin=hudPin(str);
-   if(pin.distance!==null){found.distance=pin.distance;messages.push('ระยะหลุม');}
-   if(pin.height!==null){found.height=pin.height;messages.push('ความสูง');}
-  }else if(item.name==='wind'){
-   const speed=hudWind(str);
-   if(speed!==null){found.wind=speed;messages.push('ความเร็วลม');}
-  }else{
-   const club=hudClub(str);
-   if(club!==null){found.w1=club;messages.push('ระยะไม้ 1W');}
+  if(currentId!==workId)return {read,failed};
+  let n=null,lastText='';
+  // One high-contrast pass first, one natural-crop pass only if necessary.
+  for(let attempt=0;attempt<2&&n===null;attempt++){
+   const canvas=attempt===0?processedHudCrop(item.bounds,item.mode):canvasFromImage(item.bounds);
+   try{
+    const {data}=await ocr.recognize(canvas,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.+-ym'});
+    if(currentId!==workId)return {read,failed};
+    lastText=data?.text||'';n=hudNumber(item.key,lastText);
+   }catch(err){failed.push(item.key+' OCR: '+String(err?.message||err).slice(0,70));break;}
   }
+  if(n!==null){
+   // All screenshot values are marked for verification even if OCR is confident.
+   setValue(item.key,n,false);read.push(item.key);
+  } else failed.push(item.key);
  }
- // Prioritize the paired pin HUD over uncertain full-image OCR that could
- // have taken 'OB 280.00y' or the 280y full club gauge instead.
- if(found.distance!==undefined)setValue('distance',found.distance,false);
- if(found.height!==undefined)setValue('height',found.height,false);
- if(found.wind!==undefined)setValue('wind',found.wind,false);
- if(found.w1!==undefined)setValue('w1',found.w1,false);
- if(Object.keys(found).length){
+ // Arrow bearing is not OCR text: force the user to verify manually.
+ if(read.length){
   $('angle').value='';$('angle').classList.add('uncertain');
-  $status('อ่าน HUD เฉพาะตำแหน่ง: '+messages.join(', ')+' · ตรวจตัวเลขที่ไฮไลต์และกรอกองศาลมจากลูกศรเองก่อนคำนวณ');
  }
+ return {read,failed};
 }
-
 async function ensureOCR(){if(worker)return worker;$status('กำลังโหลดตัวอ่านตัวเลขสำหรับเบราว์เซอร์...');if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('โหลด OCR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'));document.head.append(s);});}
  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')$status('กำลังอ่านตัวเลข '+Math.round((m.progress||0)*100)+'%');}});
  return worker;}
@@ -135,12 +153,20 @@ function canvasFromImage(bounds=null){if(!imageBitmap)return null;const c=docume
  // Keep the original pixels as much as possible, cap image processing memory.
  const max=2000,scale=Math.min(2,max/Math.max(rect.w,rect.h));c.width=Math.max(1,Math.round(rect.w*scale));c.height=Math.max(1,Math.round(rect.h*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(imageBitmap,rect.x,rect.y,rect.w,rect.h,0,0,c.width,c.height);return c;}
 async function runOCR(full=true,target=null,bounds=null){if(!imageBitmap)return;const id=++workId;try{const w=await ensureOCR();const cvs=canvasFromImage(bounds);const {data}=await w.recognize(cvs);data.width=cvs.width;data.height=cvs.height;if(id!==workId)return;if(target){
-  const n=parseNum(data.text,...limits[target]);if(n!==null){setValue(target,n,(data.confidence||0)>=70);$status('อ่าน '+target+' ได้ '+n+' กรุณาตรวจด้วยตาก่อนคำนวณ');}else $status('อ่านตัวเลขส่วนนี้ไม่สำเร็จ กรุณากรอกเอง',true);
+  const raw=data?.text||'';
+  const n=hudNumber(target,raw)??parseNum(raw,...limits[target]);
+  if(n!==null){setValue(target,n,false);$status('อ่าน '+target+' ได้ '+n+' · ตรวจตัวเลขก่อนคำนวณ');}
+  else $status('อ่านตัวเลขส่วนนี้ไม่สำเร็จ: ลองครอบตัวเลขให้แคบลง รวมหน่วย y/m และเครื่องหมายลบ แล้วกดอ่านซ้ำ',true);
  }else{const found=extractFromLines(data);for(const [key,item] of Object.entries(found))setValue(key,item.n,item.confidence>=70);
  const count=Object.keys(found).length;$status(count?'อ่านได้ '+count+' ช่องจากภาพแล้ว กรุณาตรวจตัวเลขและช่องเหลืองก่อนกดคำนวณ':'ไม่พบตัวเลขที่ระบุชื่อช่องชัดเจน ใช้ปุ่มอ่านจากจุดในภาพเพื่อลากครอบตัวเลข',!count);
- // Scan precise top-view HUD zones after full-image OCR to avoid confusing
- // 280.00y OB with the 227.73y pin distance.
- await recognizeHudRegions(w,id);
+ // Crop the 4 actual HUD numbers separately; show which ones failed.
+ const hud=await recognizeHudRegions(w,id);
+ if(id!==workId)return;
+ const readable={distance:'ระยะหลุม',height:'ความสูง',wind:'ลม',w1:'ไม้ 1W'};
+ if(hud.read.length)$status('อ่านได้: '+hud.read.map(x=>readable[x]).join(', ')+
+  (hud.failed.length?' | ยังไม่พบ: '+hud.failed.map(x=>readable[x]||x).join(', '):'')+
+  ' · ตรวจตัวเลขสีเหลืองก่อนคำนวณ');
+ else $status('ยังอ่านตัวเลขจากรูปไม่ได้: ลองแคปเกมมุมสูงแบบเต็มจอ หรือแตะอ่านจากจุดในภาพ',true);
  }
  }catch(e){$status('อ่านภาพไม่สำเร็จ: '+(e.message||e),true);}}
 async function loadPhoto(file){if(!file)return;try{if(file.size>18*1024*1024)throw Error('ไฟล์ใหญ่เกิน 18MB');if(imageBitmap&&imageBitmap.close)imageBitmap.close();imageBitmap=await createImageBitmap(file,{imageOrientation:'from-image'});const c=$('previewCanvas'),limit=1000,scale=Math.min(1,limit/imageBitmap.width);previewScale=scale;c.width=Math.round(imageBitmap.width*scale);c.height=Math.round(imageBitmap.height*scale);c.getContext('2d').drawImage(imageBitmap,0,0,c.width,c.height);$('previewPanel').hidden=false;$status('โหลดภาพแล้ว กำลังอ่านตัวเลขจากภาพ...');await runOCR();}catch(e){$status('เปิดภาพไม่สำเร็จ: '+(e.message||e),true);}}

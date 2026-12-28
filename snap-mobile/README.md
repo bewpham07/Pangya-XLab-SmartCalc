@@ -36,3 +36,9 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 - Do not call specialized HUD parser for slope, ground, or angle; these use the generic numeric fallback.
 - Analyze cropped HUD labels first on a known landscape XLab screenshot. Never keep an uncertain OB number from full-frame OCR if the pin crop fails; leave the field blank instead.
 - Preserve OCR transparency: missing fields are explicitly identified and wind arrow direction remains user-confirmed.
+
+
+## V1.3 OCR fixes
+- Tight crops for pin, elevation, wind and club, with color filtering and border padding.
+- Recover OCR punctuation errors like 227-73y and 22773y, while leaving truly unrecognized values blank.
+- Portable Tesseract.js canvas recognition; Safari still needs user validation.

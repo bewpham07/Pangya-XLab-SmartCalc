@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.0. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.1. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -59,6 +59,75 @@ function extractFromLines(data){const lines=(data?.lines?.length?data.lines:[]).
   }
  }
  return matches;}
+
+// XLab/Pangya top-down HUD example: pin yard and signed height appear together
+// around the flag. The OB marker above them is NOT the pin distance.
+// Crop by ratios so a mobile screenshot can vary in resolution; never infer
+// an angle from the wind-arrow graphic using digit-only OCR.
+function topViewRegions(){
+ if(!imageBitmap)return [];
+ const W=imageBitmap.width,H=imageBitmap.height;
+ if(W/H<1.23||W/H>2.4)return [];
+ const rect=(x,y,w,h)=>({x:Math.round(x*W),y:Math.round(y*H),w:Math.round(w*W),h:Math.round(h*H)});
+ return [
+  {name:'pin',bounds:rect(.425,.195,.19,.13)},
+  {name:'wind',bounds:rect(.875,.785,.125,.15)},
+  {name:'club',bounds:rect(.0,.625,.145,.12)}
+ ];
+}
+function cleanHudText(v){return String(v||'').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,' ');}
+function hudPin(text){
+ const t=cleanHudText(text);
+ const distances=[...t.matchAll(/(\d{2,3})\s*[.,]\s*(\d{2})\s*[yY]/g)]
+  .map(m=>Number(m[1]+'.'+m[2])).filter(n=>n>=40&&n<=400);
+ const alt=[...t.matchAll(/([+\-])\s*(\d{1,2})\s*[.,]\s*(\d{1,2})\s*m\b/gi)]
+  .map(m=>Number(m[1]+m[2]+'.'+m[3])).filter(n=>n>=-100&&n<=100);
+ return {distance:distances.length===1?distances[0]:null,height:alt.length===1?alt[0]:null};
+}
+function hudWind(text){
+ const vals=[...cleanHudText(text).matchAll(/\b(\d{1,2})\s*m\b/gi)]
+  .map(m=>Number(m[1])).filter(n=>n>=0&&n<=20);
+ return vals.length===1?vals[0]:null;
+}
+function hudClub(text){
+ const vals=[...cleanHudText(text).matchAll(/\b(\d{3})\s*[yY]\b/g)]
+  .map(m=>Number(m[1])).filter(n=>n>=180&&n<=400);
+ return vals.length===1?vals[0]:null;
+}
+async function recognizeHudRegions(ocr,currentId){
+ const regions=topViewRegions();
+ if(!regions.length)return;
+ const found={},messages=[];
+ for(const item of regions){
+  if(currentId!==workId)return;
+  const crop=canvasFromImage(item.bounds);
+  const result=await ocr.recognize(crop);
+  if(currentId!==workId)return;
+  const str=result?.data?.text||'';
+  if(item.name==='pin'){
+   const pin=hudPin(str);
+   if(pin.distance!==null){found.distance=pin.distance;messages.push('ระยะหลุม');}
+   if(pin.height!==null){found.height=pin.height;messages.push('ความสูง');}
+  }else if(item.name==='wind'){
+   const speed=hudWind(str);
+   if(speed!==null){found.wind=speed;messages.push('ความเร็วลม');}
+  }else{
+   const club=hudClub(str);
+   if(club!==null){found.w1=club;messages.push('ระยะไม้ 1W');}
+  }
+ }
+ // Prioritize the paired pin HUD over uncertain full-image OCR that could
+ // have taken 'OB 280.00y' or the 280y full club gauge instead.
+ if(found.distance!==undefined)setValue('distance',found.distance,false);
+ if(found.height!==undefined)setValue('height',found.height,false);
+ if(found.wind!==undefined)setValue('wind',found.wind,false);
+ if(found.w1!==undefined)setValue('w1',found.w1,false);
+ if(Object.keys(found).length){
+  $('angle').value='';$('angle').classList.add('uncertain');
+  $status('อ่าน HUD เฉพาะตำแหน่ง: '+messages.join(', ')+' · ตรวจตัวเลขที่ไฮไลต์และกรอกองศาลมจากลูกศรเองก่อนคำนวณ');
+ }
+}
+
 async function ensureOCR(){if(worker)return worker;$status('กำลังโหลดตัวอ่านตัวเลขสำหรับเบราว์เซอร์...');if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('โหลด OCR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'));document.head.append(s);});}
  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')$status('กำลังอ่านตัวเลข '+Math.round((m.progress||0)*100)+'%');}});
  return worker;}
@@ -69,6 +138,9 @@ async function runOCR(full=true,target=null,bounds=null){if(!imageBitmap)return;
   const n=parseNum(data.text,...limits[target]);if(n!==null){setValue(target,n,(data.confidence||0)>=70);$status('อ่าน '+target+' ได้ '+n+' กรุณาตรวจด้วยตาก่อนคำนวณ');}else $status('อ่านตัวเลขส่วนนี้ไม่สำเร็จ กรุณากรอกเอง',true);
  }else{const found=extractFromLines(data);for(const [key,item] of Object.entries(found))setValue(key,item.n,item.confidence>=70);
  const count=Object.keys(found).length;$status(count?'อ่านได้ '+count+' ช่องจากภาพแล้ว กรุณาตรวจตัวเลขและช่องเหลืองก่อนกดคำนวณ':'ไม่พบตัวเลขที่ระบุชื่อช่องชัดเจน ใช้ปุ่มอ่านจากจุดในภาพเพื่อลากครอบตัวเลข',!count);
+ // Scan precise top-view HUD zones after full-image OCR to avoid confusing
+ // 280.00y OB with the 227.73y pin distance.
+ await recognizeHudRegions(w,id);
  }
  }catch(e){$status('อ่านภาพไม่สำเร็จ: '+(e.message||e),true);}}
 async function loadPhoto(file){if(!file)return;try{if(file.size>18*1024*1024)throw Error('ไฟล์ใหญ่เกิน 18MB');if(imageBitmap&&imageBitmap.close)imageBitmap.close();imageBitmap=await createImageBitmap(file,{imageOrientation:'from-image'});const c=$('previewCanvas'),limit=1000,scale=Math.min(1,limit/imageBitmap.width);previewScale=scale;c.width=Math.round(imageBitmap.width*scale);c.height=Math.round(imageBitmap.height*scale);c.getContext('2d').drawImage(imageBitmap,0,0,c.width,c.height);$('previewPanel').hidden=false;$status('โหลดภาพแล้ว กำลังอ่านตัวเลขจากภาพ...');await runOCR();}catch(e){$status('เปิดภาพไม่สำเร็จ: '+(e.message||e),true);}}

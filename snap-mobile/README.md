@@ -48,3 +48,8 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 - Separate grayscale OCR crop for the outlined lower-right 5m text; handles isolated `Sim` / `Sum` misrecognitions as tentative 5m.
 - Estimate screen-relative arrow-tip bearing from cyan pixels near the edge of the wind ring, 15-degree sectors. Yellow uncertain angle, explicitly not a validated Pangya physics convention. User must verify.
 - Height remains suspect for 5/6 digit confusions. No hardcoded correction for a specific uploaded screenshot.
+
+
+## V1.5 — Quick screenshot → save/copy result workflow
+- Added one-tap calculation and copyable short instructions with club, shot type, 0/1/2PS, left/right PB and power percentage. User can save the latest result in localStorage and revisit it in Safari. The site cannot directly overlay or tap text in another game's UI; copying to game chat is subject to game support.
+- No fabricated PB-to-screen-square calibration. OCR wind and arrow direction remain experimental and require player verification; stance slope 0 is not a measured game reading.

@@ -27,22 +27,36 @@ function extractFromLines(data){const lines=(data?.lines?.length?data.lines:[]).
  // Fallback labelled numeric patterns from multiline OCR. Never infer from naked unlabeled numbers.
  for(const id of fieldIds){if(matches[id])continue;const tags=keys[id].filter(x=>/^[A-Z]+$/.test(x));for(const tag of tags){const re=new RegExp('\\b'+tag+'\\b[^\\n\\r]{0,15}?[=: ]\\s*([+\\-]?\\d{1,3}(?:[.,]\\d{1,2})?)','i');const match=text.match(re);if(match){const n=parseNum(match[1],...limits[id]);if(n!==null){matches[id]={n,confidence:40};break;}}}}
 
- // Top-view Pangya puts the pin's decimal yardage in red near screen center.
- // Use it only as a low-confidence candidate when no labelled distance exists.
- if(!matches.distance && Array.isArray(data?.words)){
-  const words=data.words, plausible=[];
-  for(const w of words){
-   const raw=(w.text||'').replace(/,/g,'.').trim();
-   if(!/^\d{2,3}\.\d{2}$/.test(raw))continue;
-   const n=Number(raw),b=w.bbox||{}, x=(b.x0+b.x1)/2, y=(b.y0+b.y1)/2;
-   const width=data?.imageSize?.width||data?.width||0,height=data?.imageSize?.height||data?.height||0;
-   // Without source size this positional guess is too risky to use.
-   if(!width||!height||n<40||n>400||y>height*.74)continue;
-   const center=Math.abs(x/width-.5),rank=center+(y/height)*.12;
-   if(center<.27)plausible.push({n,rank,confidence:w.confidence||0});
+ // Pangya top-view may show two red distances: the club range above the
+ // flag and the actual pin range next to a signed white height. Pair the
+ // distance with nearby signed elevation before considering it reliable.
+ if(Array.isArray(data?.words)){
+  const words=data.words.map(w=>({text:(w.text||'').replace(/,/g,'.').replace(/[−–]/g,'-').trim(),b:w.bbox||{},confidence:w.confidence||0}));
+  const width=data.width||0,height=data.height||0;
+  if(width&&height){
+   const red=[],alt=[];
+   for(const w of words){
+    const cx=((w.b.x0||0)+(w.b.x1||0))/2,cy=((w.b.y0||0)+(w.b.y1||0))/2;
+    const d=w.text.match(/^(\d{2,3}\.\d{2})\s*y?$/i);
+    if(d&&Number(d[1])>=40&&Number(d[1])<=400&&cy>height*.06&&cy<height*.78)
+     red.push({n:Number(d[1]),cx,cy,confidence:w.confidence});
+    const h=w.text.match(/^([+\-]\d{1,2}\.\d{1,2})\s*m?$/i);
+    if(h)alt.push({n:Number(h[1]),cx,cy,confidence:w.confidence});
+   }
+   let best=null;
+   for(const d of red)for(const h of alt){
+    const dx=Math.abs(d.cx-h.cx)/width,dy=Math.abs(d.cy-h.cy)/height;
+    if(dx>.11||dy>.07)continue;
+    const rank=dx+dy*2+(d.confidence<35?.1:0);
+    if(!best||rank<best.rank)best={d,h,rank};
+   }
+   if(best){
+    if(!matches.distance)matches.distance={n:best.d.n,confidence:Math.min(65,best.d.confidence)};
+    if(!matches.height)matches.height={n:best.h.n,confidence:Math.min(65,best.h.confidence)};
+   } else if(!matches.distance&&red.length===1&&red[0].confidence>=65){
+    matches.distance={n:red[0].n,confidence:25};
+   }
   }
-  plausible.sort((a,b)=>a.rank-b.rank);
-  if(plausible.length===1 && plausible[0].confidence>=60)matches.distance={n:plausible[0].n,confidence:25};
  }
  return matches;}
 async function ensureOCR(){if(worker)return worker;$status('กำลังโหลดตัวอ่านตัวเลขสำหรับเบราว์เซอร์...');if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('โหลด OCR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'));document.head.append(s);});}
@@ -51,7 +65,7 @@ async function ensureOCR(){if(worker)return worker;$status('กำลังโ�
 function canvasFromImage(bounds=null){if(!imageBitmap)return null;const c=document.createElement('canvas'),rect=bounds||{x:0,y:0,w:imageBitmap.width,h:imageBitmap.height};
  // Keep the original pixels as much as possible, cap image processing memory.
  const max=2000,scale=Math.min(2,max/Math.max(rect.w,rect.h));c.width=Math.max(1,Math.round(rect.w*scale));c.height=Math.max(1,Math.round(rect.h*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(imageBitmap,rect.x,rect.y,rect.w,rect.h,0,0,c.width,c.height);return c;}
-async function runOCR(full=true,target=null,bounds=null){if(!imageBitmap)return;const id=++workId;try{const w=await ensureOCR();const cvs=canvasFromImage(bounds);const {data}=await w.recognize(cvs);if(id!==workId)return;if(target){
+async function runOCR(full=true,target=null,bounds=null){if(!imageBitmap)return;const id=++workId;try{const w=await ensureOCR();const cvs=canvasFromImage(bounds);const {data}=await w.recognize(cvs);data.width=cvs.width;data.height=cvs.height;if(id!==workId)return;if(target){
   const n=parseNum(data.text,...limits[target]);if(n!==null){setValue(target,n,(data.confidence||0)>=70);$status('อ่าน '+target+' ได้ '+n+' กรุณาตรวจด้วยตาก่อนคำนวณ');}else $status('อ่านตัวเลขส่วนนี้ไม่สำเร็จ กรุณากรอกเอง',true);
  }else{const found=extractFromLines(data);for(const [key,item] of Object.entries(found))setValue(key,item.n,item.confidence>=70);
  const count=Object.keys(found).length;$status(count?'อ่านได้ '+count+' ช่องจากภาพแล้ว กรุณาตรวจตัวเลขและช่องเหลืองก่อนกดคำนวณ':'ไม่พบตัวเลขที่ระบุชื่อช่องชัดเจน ใช้ปุ่มอ่านจากจุดในภาพเพื่อลากครอบตัวเลข',!count);

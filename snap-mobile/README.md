@@ -1,0 +1,18 @@
+# Pangya Snap Mobile 1.0
+
+A new mobile-first, standalone **static web application** for Pangya screenshots. On iOS/Android take a normal game screenshot in the top-down pin view, then upload it from Photos or choose Camera. No Chrome extension required.
+
+- Screenshot is processed in the browser with [Tesseract.js](https://github.com/naptha/tesseract.js) loaded on demand from jsDelivr. The screenshot is never sent to a project-owned backend. OCR library assets are fetched from the CDN, so the first scan requires internet. The screenshot itself is passed locally to the OCR worker.
+- A **manual region-crop** tool allows selecting individual distance, height, wind, angle, ground, or stance slope values if whole-image OCR cannot reliably find labels. Yellow inputs indicate uncertain OCR; absent values remain blank. OCR recognition of complex game HUD layouts is **experimental** and requires real-game screenshot testing. The angle of a wind arrow is not reliably recoverable from digit-only OCR, so verify the angle and its head/tail convention.
+- Physics is the original MIT-licensed SuperSS-derived Pangya simulation as ported in XlabSnap engine.js (attribution in LICENSE.txt), with selectable club, Dunk/Tomahawk/Spike/Cobra, Power Shot, spin and curve. The app does not modify the game or memory and does not simulate per-hole ice terrain or green back-roll.
+- The selected 1W range is saved locally. Mobile camera capture is supported via `input[type=file]` with `capture="environment"`, subject to browser support.
+
+## Run or deploy
+
+Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a static HTTPS site or GitHub Pages folder. No server or build step is required.
+
+## Sources and licensing
+
+- Physics: [Acrisio-Filho/SuperSS-Dev](https://github.com/Acrisio-Filho/SuperSS-Dev), MIT, © 2021 Acrisio Fragoso Vieira Filho.
+- Physics port from the user-provided XlabSnap 1.3 archive, which attributes the core to the above MIT license; only the MIT-licensed physics was reused. The screenshot reader from the archive was **not republished** because no standalone redistribution license was identified for it.
+- OCR: Tesseract.js 5, Apache 2.0. Loads from third-party CDN on demand.

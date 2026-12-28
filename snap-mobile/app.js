@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.5. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.5.1. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -76,7 +76,7 @@ function topViewRegions(){
  return [
   {key:'distance',bounds:rect(.447,.252,.094,.033),mode:'red'},
   {key:'height',bounds:rect(.499,.22,.073,.033),mode:'white'},
-  {key:'wind',bounds:rect(.936,.852,.063,.046),mode:'gray'},
+  {key:'wind',bounds:rect(.944,.85,.051,.049),mode:'gray'},
   {key:'w1',bounds:rect(.017,.658,.049,.036),mode:'bright'}
  ];
 }
@@ -100,7 +100,10 @@ function hudNumber(key,text){
    .map(x=>Number(x[1]+'.'+x[2]));
  }else if(key==='wind'){
   // In the blue outlined Pangya font OCR may read '5m' as 'Sim' or 'Sum'.
-  if(/^s[1iluv]?m?$/i.test(s))s='5m';
+  if(/^s[1iluvyh]?m?$/i.test(s))s='5m';
+  // The black outline may be mistaken for an extra '1' in 5m. Keep
+  // the resulting value marked uncertain, never silently authoritative.
+  if(/^51m?$/i.test(s))s='5m';
   matches=[...s.matchAll(/(?:^|\D)(\d{1,2})\s*(?:m|$)/gi)].map(x=>Number(x[1]));
   if(!matches.length&&/^\d{1,2}$/.test(s))matches=[Number(s)];
  }else{
@@ -109,6 +112,23 @@ function hudNumber(key,text){
  }
  matches=matches.filter(x=>Number.isFinite(x)&&x>=range[0]&&x<=range[1]);
  return matches.length===1?matches[0]:null;
+}
+function alternativeWindCrop(bounds){
+ const src=canvasFromImage(bounds),out=document.createElement('canvas'),k=5,pad=18;
+ out.width=src.width*k+pad*2;out.height=src.height*k+pad*2;
+ const ctx=out.getContext('2d',{willReadFrequently:true});
+ ctx.fillStyle='white';ctx.fillRect(0,0,out.width,out.height);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(src,pad,pad,src.width*k,src.height*k);
+ const image=ctx.getImageData(0,0,out.width,out.height);
+ for(let i=0;i<image.data.length;i+=4){
+  const R=image.data[i],G=image.data[i+1],B=image.data[i+2];
+  // Outline / text shadow is dark; remove bright blue dial background.
+  const gray=Math.round(.299*R+.587*G+.114*B);
+  const target=gray<122?0:255;
+  image.data[i]=target;image.data[i+1]=target;image.data[i+2]=target;
+ }
+ ctx.putImageData(image,0,0);return out;
 }
 function processedHudCrop(bounds,mode){
  if(mode==='gray'){
@@ -182,9 +202,12 @@ async function recognizeHudRegions(ocr,currentId){
  for(const item of regions){
   if(currentId!==workId)return {read,failed};
   let n=null,lastText='';
-  // One high-contrast pass first, one natural-crop pass only if necessary.
-  for(let attempt=0;attempt<2&&n===null;attempt++){
-   const canvas=attempt===0?processedHudCrop(item.bounds,item.mode):canvasFromImage(item.bounds);
+  // Try region-appropriate image versions on small text. In the XLab
+  // screenshot the blue 5m sometimes becomes 'Sm', 'Sim' or '51m'.
+  const attempts=item.key==='wind'?3:2;
+  for(let attempt=0;attempt<attempts&&n===null;attempt++){
+   const canvas=attempt===0?processedHudCrop(item.bounds,item.mode):
+    (attempt===1?canvasFromImage(item.bounds):alternativeWindCrop(item.bounds));
    try{
     const {data}=await ocr.recognize(canvas);
     if(currentId!==workId)return {read,failed};

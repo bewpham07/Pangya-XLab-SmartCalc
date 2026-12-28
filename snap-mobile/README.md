@@ -30,3 +30,9 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 - Preprocesses red pin distance and white outlined altitude, wind and 1W glyphs as enlarged binary crops; tries raw source image only when needed.
 - Displays which of the four measurements were read versus missing. Keeps every OCR result marked unconfirmed. Does not guess wind arrow angle.
 - Tested regex parser against screenshot target values 227.73y / -3.65m / 5m / 280y; actual iOS Tesseract recognition must still be validated in Safari.
+
+
+## V1.2.1 — bug fix for manual crop and stale OCR results
+- Do not call specialized HUD parser for slope, ground, or angle; these use the generic numeric fallback.
+- Analyze cropped HUD labels first on a known landscape XLab screenshot. Never keep an uncertain OB number from full-frame OCR if the pin crop fails; leave the field blank instead.
+- Preserve OCR transparency: missing fields are explicitly identified and wind arrow direction remains user-confirmed.

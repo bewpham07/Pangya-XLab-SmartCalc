@@ -16,3 +16,10 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 - Physics: [Acrisio-Filho/SuperSS-Dev](https://github.com/Acrisio-Filho/SuperSS-Dev), MIT, © 2021 Acrisio Fragoso Vieira Filho.
 - Physics port from the user-provided XlabSnap 1.3 archive, which attributes the core to the above MIT license; only the MIT-licensed physics was reused. The screenshot reader from the archive was **not republished** because no standalone redistribution license was identified for it.
 - OCR: Tesseract.js 5, Apache 2.0. Loads from third-party CDN on demand.
+
+
+## V1.1 — actual XLab top-down screenshot tuning (29 December 2026)
+- Screenshot from user (Blue Lagoon Hole 2 / Par 3): pin **227.73 yd**, elevation **-3.65m**, 1W **280 yd**, wind **5m/s**. The red **OB 280.00y** is NOT pin distance. The top-right room label mentions Ice Cannon but is not the hole/course label.
+- Added ratio-based OCR crop zones for the pin-and-elevation pairing around the flag, separate club-range zone near the bottom-left and wind-speed zone at the lower-right. On a recognized HUD, these fields overwrite ambiguous full-frame OCR readings and are highlighted for user confirmation.
+- Image-only wind arrow direction is **not** reliably inferred; angle is cleared to require explicit verification, preventing a falsely precise shot.
+- OCR remains experimental across screen resolutions, game skins and camera zoom levels; no false guarantee of correct reading.

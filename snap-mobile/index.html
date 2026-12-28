@@ -1,49 +1,51 @@
-Pangya Snap Mobile 1.0
-PANGYA / MOBILE WEB APP
-Snap Calc 1.0
-แคปเกม • อ่านข้อมูล • คำนวณในมือถือ
-01
-นำภาพหน้าจอเข้าเว็บ
-ภาพเกมมุมสูง เล็งตรงธง (กด M ก่อนแคป)
-▧ เลือกรูปจากเครื่อง◉ เปิดกล้อง
-ภาพที่จะอ่านอ่านทั้งภาพอีกครั้ง
-ลากนิ้วครอบตัวเลขที่ต้องการอ่าน
-ถ้าอ่านไม่ครบ ให้แตะปุ่ม อ่านจากจุดในภาพ ของช่องนั้นแล้วลากกรอบครอบตัวเลข
-รูปจะถูกประมวลผลภายในเบราว์เซอร์ ไม่ต้องติดตั้งแอป
-02
-ตรวจข้อมูลที่อ่านได้
-ช่องเหลือง = ควรตรวจด้วยตา / ค่าที่ไม่พบเว้นว่างไว้
-ระยะหลุม ydอ่านระยะจากจุดในภาพ
-ความสูง mอ่านความสูงจากจุดในภาพ
-แรงลม m/sอ่านลมจากจุดในภาพ
-องศาลม °อ่านองศาจากจุดในภาพ
-Ground %อ่านพื้นจากจุดในภาพ
-ลูกเอียง / Slopeอ่านลูกเอียงจากจุดในภาพ
-แนะนำให้ตรวจทิศลมบนหน้าจอเกมเสมอ OCR อาจอ่านเลขลมถูกแต่ไม่สามารถบอกทิศลูกศรได้
-03
-ไม้และท่าตี
-บันทึกระยะ 1W ล่าสุดไว้ในเครื่องนี้
-ระยะ 1W เต็ม yd
-เลือกไม้
-ท่าตีDunk / ปกติTomahawkSpikeCobra
-Power Shot0 เกจ1 เกจ (+10 yd)2 เกจ (+20 yd)ไอเทม +15 yd
-Spin 0–30
-Curve −30 ถึง 30
-ค่าเพิ่มเติมของตัวละครและทิศลม
-ระยะไม้ 7I yd
-โบนัสการ์ด Power Shot yd
-ทิศลมที่กรอก0° = ลมส่ง / 180° = ลมต้าน (ตามฟิสิกส์)0° = ลมต้าน / 180° = ลมส่ง (บางหน้าจอเกม)
-อ้างอิง SuperSS-Dev / XlabSnap Physics ไม่ได้จำลองผลกระดอน ไถล หรือการหมุนกลับบนกรีน
-คำนวณช็อต
-04
-ผลคำนวณ
-Power / เล็ง / ระยะที่คาดว่าผ่านระดับหลุม
-กรอกข้อมูลให้ครบแล้วกดคำนวณ
-POWER—
-AIM—
-PB—
-ระยะคลาดตามโมเดล—
-Standalone mobile web app • Physics © Acrisio Fragoso Vieira Filho (MIT) • อ่านภาพบนเครื่อง ไม่อัปโหลดรูปเข้าเซิร์ฟเวอร์ • ไม่อ่านหน่วยความจำเกม
-เลือกกรอบตัวเลขปิด
-ลากกรอบให้ครอบเฉพาะตัวเลขที่ต้องการอ่าน หากอ่านผิดสามารถกรอกแก้เองได้
-อ่านค่าจากกรอบที่เลือก
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081524"><meta name="description" content="Pangya Snap Mobile — อ่านภาพแคปเกมบนมือถือ คำนวณด้วยฟิสิกส์ Acrisio SuperSS">
+<title>Pangya Snap Mobile 1.0</title>
+<link rel="stylesheet" href="./style.css?v=1.0">
+<script defer src="./engine.js?v=1.0"></script>
+<script defer src="./app.js?v=1.0"></script>
+</head>
+<body>
+<header class="mast"><span class="eyebrow">PANGYA / MOBILE WEB APP</span><h1>Snap <em>Calc</em> <span>1.0</span></h1><p>แคปเกม • อ่านข้อมูล • คำนวณในมือถือ</p></header>
+<main>
+<section class="panel upload" aria-labelledby="uploadTitle"><div class="sectionTitle"><span class="step">01</span><div><h2 id="uploadTitle">นำภาพหน้าจอเข้าเว็บ</h2><p>ภาพเกมมุมสูง เล็งตรงธง (กด M ก่อนแคป)</p></div></div>
+<div class="uploadButtons"><label class="uploadAction" for="photoInput"><span class="uploadIcon">▧</span> เลือกรูปจากเครื่อง<input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp,image/*" hidden></label><label class="cameraAction" for="cameraInput">◉ เปิดกล้อง<input id="cameraInput" type="file" accept="image/*" capture="environment" hidden></label></div>
+<div id="previewPanel" class="previewPanel" hidden><div class="previewHead"><strong>ภาพที่จะอ่าน</strong><button id="fullOCR" type="button" class="tiny">อ่านทั้งภาพอีกครั้ง</button></div><div id="imageStage" class="imageStage"><canvas id="previewCanvas"></canvas><div class="cropHint" id="cropHint" hidden>ลากนิ้วครอบตัวเลขที่ต้องการอ่าน</div></div><p class="hint">ถ้าอ่านไม่ครบ ให้แตะปุ่ม <strong>อ่านจากจุดในภาพ</strong> ของช่องนั้นแล้วลากกรอบครอบตัวเลข</p></div>
+<div id="scanStatus" role="status" aria-live="polite" class="scanStatus">รูปจะถูกประมวลผลภายในเบราว์เซอร์ ไม่ต้องติดตั้งแอป</div>
+</section>
+<section class="panel" aria-labelledby="dataTitle"><div class="sectionTitle"><span class="step">02</span><div><h2 id="dataTitle">ตรวจข้อมูลที่อ่านได้</h2><p>ช่องเหลือง = ควรตรวจด้วยตา / ค่าที่ไม่พบเว้นว่างไว้</p></div></div>
+<div class="inputGrid">
+<div class="field"><label for="distance">ระยะหลุม <span>yd</span></label><input id="distance" inputmode="decimal" type="number" min="0.01" max="999" step=".01" placeholder="—"><button class="cropBtn" type="button" data-crop="distance">อ่านระยะจากจุดในภาพ</button></div>
+<div class="field"><label for="height">ความสูง <span>m</span></label><input id="height" inputmode="decimal" type="number" min="-100" max="100" step=".01" placeholder="—"><button class="cropBtn" type="button" data-crop="height">อ่านความสูงจากจุดในภาพ</button></div>
+<div class="field"><label for="wind">แรงลม <span>m/s</span></label><input id="wind" inputmode="decimal" type="number" min="0" max="20" step=".1" placeholder="—"><button class="cropBtn" type="button" data-crop="wind">อ่านลมจากจุดในภาพ</button></div>
+<div class="field"><label for="angle">องศาลม <span>°</span></label><input id="angle" inputmode="decimal" type="number" min="0" max="359.99" step=".01" placeholder="—"><button class="cropBtn" type="button" data-crop="angle">อ่านองศาจากจุดในภาพ</button></div>
+<div class="field"><label for="ground">Ground <span>%</span></label><input id="ground" inputmode="decimal" type="number" min="1" max="100" step=".1" value="100"><button class="cropBtn" type="button" data-crop="ground">อ่านพื้นจากจุดในภาพ</button></div>
+<div class="field"><label for="slope">ลูกเอียง / Slope</label><input id="slope" inputmode="decimal" type="number" min="-100" max="100" step=".01" value="0"><button class="cropBtn" type="button" data-crop="slope">อ่านลูกเอียงจากจุดในภาพ</button></div>
+</div><p class="hint" id="sourceNote">แนะนำให้ตรวจทิศลมบนหน้าจอเกมเสมอ OCR อาจอ่านเลขลมถูกแต่ไม่สามารถบอกทิศลูกศรได้</p>
+</section>
+<section class="panel" aria-labelledby="shotTitle"><div class="sectionTitle"><span class="step">03</span><div><h2 id="shotTitle">ไม้และท่าตี</h2><p>บันทึกระยะ 1W ล่าสุดไว้ในเครื่องนี้</p></div></div>
+<div class="inputGrid">
+<div class="field"><label for="w1">ระยะ 1W เต็ม <span>yd</span></label><input id="w1" type="number" inputmode="decimal" min="180" max="400" step=".1" value="280"></div>
+<div class="field"><label for="club">เลือกไม้</label><select id="club"></select></div>
+<div class="field"><label for="shot">ท่าตี</label><select id="shot"><option value="0">Dunk / ปกติ</option><option value="1">Tomahawk</option><option value="2">Spike</option><option value="3">Cobra</option></select></div>
+<div class="field"><label for="ps">Power Shot</label><select id="ps"><option value="0">0 เกจ</option><option value="1">1 เกจ (+10 yd)</option><option value="2">2 เกจ (+20 yd)</option><option value="3">ไอเทม +15 yd</option></select></div>
+<div class="field"><label for="spin">Spin <span>0–30</span></label><input id="spin" type="number" min="-30" max="30" step="1" value="0" inputmode="decimal"></div>
+<div class="field"><label for="curve">Curve <span>−30 ถึง 30</span></label><input id="curve" type="number" min="-30" max="30" step="1" value="0" inputmode="decimal"></div>
+</div>
+<details class="advanced"><summary>ค่าเพิ่มเติมของตัวละครและทิศลม</summary><div class="inputGrid extra">
+<div class="field"><label for="i7">ระยะไม้ 7I <span>yd</span></label><input id="i7" type="number" step=".1" value="130"></div>
+<div class="field"><label for="psCard">โบนัสการ์ด Power Shot <span>yd</span></label><input id="psCard" type="number" step=".1" value="0"></div>
+<div class="field wide"><label for="windConvention">ทิศลมที่กรอก</label><select id="windConvention"><option value="engine">0° = ลมส่ง / 180° = ลมต้าน (ตามฟิสิกส์)</option><option value="screen">0° = ลมต้าน / 180° = ลมส่ง (บางหน้าจอเกม)</option></select></div>
+</div><p class="hint">อ้างอิง SuperSS-Dev / XlabSnap Physics ไม่ได้จำลองผลกระดอน ไถล หรือการหมุนกลับบนกรีน</p></details>
+<button id="calculate" type="button" class="calculate">คำนวณช็อต</button>
+</section>
+<section class="panel result" aria-labelledby="resultTitle"><div class="sectionTitle"><span class="step">04</span><div><h2 id="resultTitle">ผลคำนวณ</h2><p>Power / เล็ง / ระยะที่คาดว่าผ่านระดับหลุม</p></div></div><div id="resultMessage" class="resultMessage">กรอกข้อมูลให้ครบแล้วกดคำนวณ</div>
+<div id="resultValues" hidden><strong id="shotSummary" class="shotSummary"></strong><div class="resultsGrid"><div><span>POWER</span><strong id="powerValue">—</strong></div><div><span>AIM</span><strong id="aimValue">—</strong></div><div><span>PB</span><strong id="pbValue">—</strong></div><div><span>ระยะคลาดตามโมเดล</span><strong id="missValue">—</strong></div></div><p id="resultCaution" class="hint"></p></div>
+</section>
+<p class="footer">Standalone mobile web app • Physics © Acrisio Fragoso Vieira Filho (MIT) • อ่านภาพบนเครื่อง ไม่อัปโหลดรูปเข้าเซิร์ฟเวอร์ • ไม่อ่านหน่วยความจำเกม</p>
+</main>
+<div id="cropModal" class="cropModal" hidden><div class="cropCard"><div class="cropBar"><strong id="cropTitle">เลือกกรอบตัวเลข</strong><button id="cancelCrop" type="button">ปิด</button></div><p>ลากกรอบให้ครอบเฉพาะตัวเลขที่ต้องการอ่าน หากอ่านผิดสามารถกรอกแก้เองได้</p><canvas id="cropCanvas"></canvas><button class="calculate" type="button" id="recognizeCrop">อ่านค่าจากกรอบที่เลือก</button></div></div>
+</body></html>

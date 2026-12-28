@@ -1,4 +1,4 @@
-/* Pangya Snap Mobile v1.2.1.1. Uses MIT SuperSS physics as ported in engine.js.
+/* Pangya Snap Mobile v1.3.1. Uses MIT SuperSS physics as ported in engine.js.
    OCR uses Tesseract.js loaded on demand and runs in the browser (no server upload).
    User must verify screenshot-derived readings and game wind convention. */
 (()=>{
@@ -74,15 +74,20 @@ function topViewRegions(){
  const rect=(x,y,w,h)=>({x:Math.round(x*W),y:Math.round(y*H),
   w:Math.max(1,Math.round(w*W)),h:Math.max(1,Math.round(h*H))});
  return [
-  {key:'distance',bounds:rect(.445,.239,.14,.045),mode:'red'},
-  {key:'height',bounds:rect(.485,.207,.095,.052),mode:'white'},
-  {key:'wind',bounds:rect(.927,.81,.065,.065),mode:'bright'},
-  {key:'w1',bounds:rect(.014,.64,.065,.058),mode:'bright'}
+  {key:'distance',bounds:rect(.447,.252,.094,.033),mode:'red'},
+  {key:'height',bounds:rect(.499,.22,.073,.033),mode:'white'},
+  {key:'wind',bounds:rect(.941,.851,.058,.046),mode:'dark'},
+  {key:'w1',bounds:rect(.017,.658,.049,.036),mode:'bright'}
  ];
 }
 function cleanHudText(v){return String(v||'').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,' ').trim();}
 function hudNumber(key,text){
- const s=cleanHudText(text).replace(/[oO]/g,'0').replace(/[lI|]/g,'1');
+ let s=cleanHudText(text).replace(/[oO]/g,'0').replace(/[lI|]/g,'1');
+ if(key==='distance'){
+  s=s.replace(/(\d{2,3})\s*[-:]\s*(\d{2})\s*y?/gi,'$1.$2y');
+  if(!/\d{2,3}\.\d{1,2}/.test(s))s=s.replace(/(\d{3})(\d{2})\s*y/gi,'$1.$2y');
+ }
+ if(key==='height')s=s.replace(/([+\-]\d{1,2})\s*[-:]\s*(\d{1,2})\s*m/gi,'$1.$2m');
  const range={distance:[40,400],height:[-100,100],wind:[0,20],w1:[180,400]}[key];
  if(!range)return null;
  let matches;
@@ -115,10 +120,15 @@ function processedHudCrop(bounds,mode){
   let fg;
   if(mode==='red')fg=r>130 && r>g*1.34 && r>b*1.30;
   else if(mode==='white')fg=min>166&&max-min<66;
+  else if(mode==='dark')fg=max<130;
   else fg=max>125&&max-min<110;
   const value=fg?0:255;p[j]=value;p[j+1]=value;p[j+2]=value;p[j+3]=255;
  }
- ctx.putImageData(frame,0,0);return c;
+ ctx.putImageData(frame,0,0);
+ const out=document.createElement('canvas'),pad=18;
+ out.width=c.width+pad*2;out.height=c.height+pad*2;
+ const ox=out.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,out.width,out.height);ox.drawImage(c,pad,pad);
+ return out;
 }
 async function recognizeHudRegions(ocr,currentId){
  const regions=topViewRegions();
@@ -131,7 +141,7 @@ async function recognizeHudRegions(ocr,currentId){
   for(let attempt=0;attempt<2&&n===null;attempt++){
    const canvas=attempt===0?processedHudCrop(item.bounds,item.mode):canvasFromImage(item.bounds);
    try{
-    const {data}=await ocr.recognize(canvas,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.+-ym'});
+    const {data}=await ocr.recognize(canvas);
     if(currentId!==workId)return {read,failed};
     lastText=data?.text||'';n=hudNumber(item.key,lastText);
    }catch(err){failed.push(item.key+' OCR: '+String(err?.message||err).slice(0,70));break;}

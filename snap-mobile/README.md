@@ -53,3 +53,8 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 ## V1.5 — Quick screenshot → save/copy result workflow
 - Added one-tap calculation and copyable short instructions with club, shot type, 0/1/2PS, left/right PB and power percentage. User can save the latest result in localStorage and revisit it in Safari. The site cannot directly overlay or tap text in another game's UI; copying to game chat is subject to game support.
 - No fabricated PB-to-screen-square calibration. OCR wind and arrow direction remain experimental and require player verification; stance slope 0 is not a measured game reading.
+
+
+## V1.5.1 — wind speed isolation
+- Tightens OCR read zone for speed at bottom-right. Attempts grayscale, original and black-outline high-contrast crops. Handles screenshot-specific `Sm`, `Sim` and `51m` as tentative `5m` when and only when analyzing the tight wind number region. Values remain marked for verification.
+- Screen arrow bearing remains approximate; wind-direction convention must be verified. Ground and stance slope cannot be auto-measured when not displayed in the screenshot.

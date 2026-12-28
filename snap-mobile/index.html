@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081524"><meta name="description" content="Pangya Snap Mobile — อ่านภาพแคปเกมบนมือถือ คำนวณด้วยฟิสิกส์ Acrisio SuperSS">
-<title>Pangya Snap Mobile 1.0</title>
-<link rel="stylesheet" href="./style.css?v=1.0">
-<script defer src="./engine.js?v=1.0"></script>
-<script defer src="./app.js?v=1.0"></script>
+<title>Pangya Snap Mobile 1.1</title>
+<link rel="stylesheet" href="./style.css?v=1.1">
+<script defer src="./engine.js?v=1.1"></script>
+<script defer src="./app.js?v=1.1"></script>
 </head>
 <body>
 <header class="mast"><span class="eyebrow">PANGYA / MOBILE WEB APP</span><h1>Snap <em>Calc</em> <span>1.0</span></h1><p>แคปเกม • อ่านข้อมูล • คำนวณในมือถือ</p></header>
@@ -16,7 +16,7 @@
 <div id="previewPanel" class="previewPanel" hidden><div class="previewHead"><strong>ภาพที่จะอ่าน</strong><button id="fullOCR" type="button" class="tiny">อ่านทั้งภาพอีกครั้ง</button></div><div id="imageStage" class="imageStage"><canvas id="previewCanvas"></canvas><div class="cropHint" id="cropHint" hidden>ลากนิ้วครอบตัวเลขที่ต้องการอ่าน</div></div><p class="hint">ถ้าอ่านไม่ครบ ให้แตะปุ่ม <strong>อ่านจากจุดในภาพ</strong> ของช่องนั้นแล้วลากกรอบครอบตัวเลข</p></div>
 <div id="scanStatus" role="status" aria-live="polite" class="scanStatus">รูปจะถูกประมวลผลภายในเบราว์เซอร์ ไม่ต้องติดตั้งแอป</div>
 </section>
-<section class="panel" aria-labelledby="dataTitle"><div class="sectionTitle"><span class="step">02</span><div><h2 id="dataTitle">ตรวจข้อมูลที่อ่านได้</h2><p>ช่องเหลือง = ควรตรวจด้วยตา / ค่าที่ไม่พบเว้นว่างไว้</p></div></div>
+<section class="panel" aria-labelledby="dataTitle"><div class="sectionTitle"><span class="step">02</span><div><h2 id="dataTitle">ตรวจข้อมูลที่อ่านได้</h2><p>ช่องเหลือง = ควรตรวจด้วยตา / ค่าที่ไม่พบเว้นว่างไว้ · แยกเลข OB ออกจากระยะหลุม</p></div></div>
 <div class="inputGrid">
 <div class="field"><label for="distance">ระยะหลุม <span>yd</span></label><input id="distance" inputmode="decimal" type="number" min="0.01" max="999" step=".01" placeholder="—"><button class="cropBtn" type="button" data-crop="distance">อ่านระยะจากจุดในภาพ</button></div>
 <div class="field"><label for="height">ความสูง <span>m</span></label><input id="height" inputmode="decimal" type="number" min="-100" max="100" step=".01" placeholder="—"><button class="cropBtn" type="button" data-crop="height">อ่านความสูงจากจุดในภาพ</button></div>

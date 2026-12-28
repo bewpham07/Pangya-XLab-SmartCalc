@@ -42,3 +42,9 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 - Tight crops for pin, elevation, wind and club, with color filtering and border padding.
 - Recover OCR punctuation errors like 227-73y and 22773y, while leaving truly unrecognized values blank.
 - Portable Tesseract.js canvas recognition; Safari still needs user validation.
+
+
+## V1.4 — visual wind bearing and safer wind speed OCR
+- Separate grayscale OCR crop for the outlined lower-right 5m text; handles isolated `Sim` / `Sum` misrecognitions as tentative 5m.
+- Estimate screen-relative arrow-tip bearing from cyan pixels near the edge of the wind ring, 15-degree sectors. Yellow uncertain angle, explicitly not a validated Pangya physics convention. User must verify.
+- Height remains suspect for 5/6 digit confusions. No hardcoded correction for a specific uploaded screenshot.

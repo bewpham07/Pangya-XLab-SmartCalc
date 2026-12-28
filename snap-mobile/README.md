@@ -23,3 +23,10 @@ Put `index.html`, `style.css`, `app.js`, `engine.js`, and `LICENSE.txt` in a sta
 - Added ratio-based OCR crop zones for the pin-and-elevation pairing around the flag, separate club-range zone near the bottom-left and wind-speed zone at the lower-right. On a recognized HUD, these fields overwrite ambiguous full-frame OCR readings and are highlighted for user confirmation.
 - Image-only wind arrow direction is **not** reliably inferred; angle is cleared to require explicit verification, preventing a falsely precise shot.
 - OCR remains experimental across screen resolutions, game skins and camera zoom levels; no false guarantee of correct reading.
+
+
+## V1.2 — numeric HUD OCR on XLab screenshot
+- Reads four small HUD regions independently instead of relying on Thai/English full-screen OCR text matching.
+- Preprocesses red pin distance and white outlined altitude, wind and 1W glyphs as enlarged binary crops; tries raw source image only when needed.
+- Displays which of the four measurements were read versus missing. Keeps every OCR result marked unconfirmed. Does not guess wind arrow angle.
+- Tested regex parser against screenshot target values 227.73y / -3.65m / 5m / 280y; actual iOS Tesseract recognition must still be validated in Safari.
